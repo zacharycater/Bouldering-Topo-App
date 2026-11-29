@@ -32,6 +32,8 @@ button.p.full{width:100%;padding:15px;margin-top:20px}
 canvas.topo{max-width:100%;max-height:58vh;width:auto;border-radius:10px;touch-action:pan-y;display:block;margin:10px auto 0;background:var(--line)}canvas.topo.dr{touch-action:none;outline:3px solid var(--red)}
 #v-detail h2{margin:12px 0 4px}
 h3{margin:22px 0 6px;font-size:16px}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}#splash img{width:128px;height:128px;border-radius:24px}#splash b{font-size:26px;letter-spacing:.5px;font-weight:700}
+.sectip{background:#fffd;border:0;box-shadow:none;color:#000;font-size:12px;font-weight:600;padding:1px 5px}
 .sec{font-weight:600;color:var(--acc);margin:1px 0 5px}
 #pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:55vh;overflow:auto;margin:10px 0}#pkg canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}#pkg .m{font-size:12px}
 .lgr{padding:9px 0;border-bottom:1px solid var(--line)}.dot{display:inline-block;width:22px;height:22px;border-radius:50%;color:#fff;text-align:center;line-height:22px;font-size:13px;font-weight:700;margin-right:6px}
@@ -42,14 +44,15 @@ button.s.tg.on{background:var(--acc);color:var(--acc-t);border-color:var(--acc)}
 #sugg{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-top:4px;max-height:220px;overflow:auto}#sugg div{padding:12px;border-bottom:1px solid var(--line)}#sugg div:last-child{border:0}
 .ck{display:flex;align-items:center;padding:0 0 0 12px;margin:0}.ck input,#selall,#pdfmap{width:24px;height:24px;padding:0;margin:0;accent-color:var(--acc)}
 .item .x{align-self:center;margin:0 10px 0 auto;padding:8px 10px;border:1px solid var(--red);color:var(--red);background:none;border-radius:8px;font:600 13px system-ui}
-#pdfopt,#ukcopt,#pkopt,#ordopt,#xpopt,#satopt{position:fixed;inset:0;background:#0007;z-index:4000;display:flex;align-items:flex-end}#pdfopt[hidden],#ukcopt[hidden],#pkopt[hidden],#ordopt[hidden],#xpopt[hidden],#satopt[hidden]{display:none}
+#pdfopt,#ukcopt,#pkopt,#ordopt,#xpopt,#satopt{position:fixed;inset:0;background:#0007;z-index:4000;display:flex;align-items:flex-end}[hidden]{display:none!important}
+#pdfopt[hidden],#ukcopt[hidden],#pkopt[hidden],#ordopt[hidden],#xpopt[hidden],#satopt[hidden]{display:none}
 .gb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0}.gl{font-size:12px}.gl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}.gbr{margin:0 0 8px}#gband{margin:0 0 10px}#satmap{height:56vh;border-radius:10px;margin:8px 0}
 select.w{width:100%;padding:11px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
 .sheet{background:var(--card);width:100%;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}.sheet button{display:block;width:100%}#v-more button{display:block;width:100%}#v-more .row button{width:auto}
 .bar{display:flex;gap:8px;margin-bottom:12px}.bar select{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.bar button{margin:0}
 #v-map{position:relative}#mapbar{position:absolute;top:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#mapbar button{margin:0;box-shadow:0 1px 4px #0006}#mapbar span{background:var(--card);color:var(--ink);padding:4px 8px;border-radius:6px;font-size:13px}
 #upd{display:none;position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3000;background:var(--ink);color:var(--paper);padding:13px 14px;border-radius:10px;font-weight:700;text-align:center}
-</style></head><body>
+</style></head><body><div id="splash"><img src="icon-192.png" alt=""><b>Topo Creator</b></div>
 <header><h1 id="ttl">Topo Creator</h1><span id="net"></span></header>
 <main>
 <section id="v-list"><div class="bar"><select id="fs"></select><select id="fg"></select></div><div class="bar"><button class="s" id="pdf" type="button" style="flex:1">Export PDF</button><button class="s" id="ukc" type="button" style="flex:1">UKC file</button></div><div class="bar"><button class="s" id="ord" type="button" style="flex:1">Reorder problems</button><button class="s" id="xp" type="button" style="flex:1">theCrag / The Topo</button></div><h3 id="gbt" style="margin:4px 0 6px">Sectors Grading</h3><div id="gband"></div><label style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><input type="checkbox" id="selall">Select all shown</label><div id="items"></div></section>
@@ -109,6 +112,9 @@ select.w{width:100%;padding:11px;font:inherit;border:1px solid var(--line);borde
  <button class="s" id="drup" type="button" style="margin-top:8px">Back up to Drive now</button>
  <h3>Export pins</h3><p class="m">GPX opens in offline maps apps such as Organic Maps or OsmAnd. KMZ opens in Google Earth or Google My Maps.</p>
  <div class="row"><button class="s" id="gpx" type="button">Export GPX</button><button class="s" id="kmz" type="button">Export KMZ</button></div>
+ <button class="s" id="kmzdrive" type="button" style="margin-top:8px">Upload KMZ to Google Drive</button>
+ <h3>Sectors</h3><p class="m">Import a KMZ or KML of your sector outlines or pins, for example from Google Earth or My Maps. Imported sectors show on the Map tab, appear as suggestions when you type a sector, and fill in the sector automatically after a GPS fix when you are inside one (or within 300 m of a pin).</p>
+ <div class="row"><button class="s" id="secimp" type="button">Import sector KMZ</button><button class="s" id="secclr" type="button">Clear sectors</button></div><input type="file" id="secfile" hidden accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/octet-stream"><p class="m" id="secst"></p>
  <h3>Want to improve satellite imagery?</h3><p class="m">The default satellite view is fairly coarse. Both options below are optional, use your own key, and the key stays on this phone.</p>
  <h3 style="font-size:15px">MapTiler key <span class="m">(typically free)</span></h3><p class="m">Switches Satellite to sharper MapTiler imagery. Usually the best place to start.</p>
  <input id="mtk" placeholder="Paste key" autocomplete="off"><button class="s" id="mtsave" type="button" style="margin-top:8px">Save key</button>
@@ -190,7 +196,7 @@ $('rot').onclick=async()=>{if(!bm)return;if(others.length){alert('Other problems
 // ---- GPS ----
 function gps(){const m=$('gpsmsg');if(!navigator.geolocation){m.textContent='GPS not available. Enter coordinates by hand.';return}
  m.textContent='Getting GPS fix…';
- navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude.toFixed(6);$('lng').value=p.coords.longitude.toFixed(6);m.textContent='GPS fix, accuracy about '+Math.round(p.coords.accuracy)+' m'},
+ navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude.toFixed(6);$('lng').value=p.coords.longitude.toFixed(6);m.textContent='GPS fix, accuracy about '+Math.round(p.coords.accuracy)+' m'+autoSec()},
  ()=>{m.textContent='No GPS fix. Enter coordinates by hand or try again outside.'},{enableHighAccuracy:true,timeout:25000,maximumAge:20000})}
 $('regps').onclick=gps;
 let curBl=null,more=[],viewOf='',blN=0,vLabel=1,editing=null,stars=0,sit=false,others=[],myLabel=1,curBid=null,fas='me',proj=false,steep='',props=new Set(),extra=[];
@@ -347,16 +353,19 @@ const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png',SAT='https://server.a
 async function renderMap(){if(!map){map=L.map('map').setView([15.335,76.46],13);
   osm=L.tileLayer(OSM,{maxZoom:19,crossOrigin:true,attribution:'© OpenStreetMap contributors'}).addTo(map);sat=L.tileLayer(SAT,{maxZoom:19,maxNativeZoom:17,crossOrigin:true,attribution:'Imagery © Esri / MapTiler'});setSat();layer=L.layerGroup().addTo(map);map.on('moveend',gattr)}
  setTimeout(()=>map.invalidateSize(),50);layer.clearLayers();const pts=[];
+ for(const s of impSecs()){if(s.poly)L.polygon(s.poly,{color:'#e08a00',weight:2,fillOpacity:.08,interactive:false}).addTo(layer);L.circleMarker([s.lat,s.lng],{radius:5,color:'#e08a00',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).bindTooltip(s.name,{permanent:true,direction:'right',className:'sectip'}).addTo(layer)}
  for(const b of await all()){if(b.lat==null)continue;pts.push([b.lat,b.lng]);
   const m=L.circleMarker([b.lat,b.lng],{radius:10,color:'#fff',weight:2,fillColor:'#e5382b',fillOpacity:1}).addTo(layer);
   const p=document.createElement('div');p.innerHTML=`<b>${esc(b.name)}</b> ${esc(b.grade)}<br>`;const a=document.createElement('a');a.href='#';a.textContent='Open topo';a.onclick=e=>{e.preventDefault();detail(b.id)};p.appendChild(a);m.bindPopup(p)}
- if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:17})}
+ {const fb=pts.length?pts:impSecs().map(s=>[s.lat,s.lng]);if(fb.length)map.fitBounds(fb,{padding:[40,40],maxZoom:17})}}
 let li=0,gl=null;
-async function gLayer(){const k=ls.get('gkey');if(gl&&gl.k===k)return gl;const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'en-GB',region:'IN'})});if(!r.ok)throw new Error(r.status);const s=await r.json();
- gl={s:s.session,k,layer:L.tileLayer('https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session='+s.session+'&key='+k,{maxZoom:20})};return gl}
+async function gLayer(){const k=ls.get('gkey');if(gl&&gl.k===k)return gl;const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'en-GB',region:'IN'})});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw new Error('Google refused the key ('+r.status+').'+(m?'\n\nGoogle says: '+m:'')+'\n\nCheck that the Map Tiles API is enabled in the key\'s project, billing is on, the key\'s API restrictions include Map Tiles API, and any website restriction is exactly https://YOURNAME.github.io/* with no repo path (browsers only send the site address to Google).')}
+ const s=await r.json();gl={s:s.session,k,errs:0,layer:L.tileLayer('https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session='+s.session+'&key='+k,{maxZoom:20})};
+ gl.layer.on('tileerror',()=>{gl.errs++;if(gl.errs===6)alert('Google is refusing map tiles. Check the key restrictions and billing. Tap the layer button to switch back to another map.')});return gl}
 async function gattr(){const el=$('gattr');if(li!==2||!gl){el.hidden=true;return}el.hidden=false;try{const b=map.getBounds(),r=await fetch(`https://tile.googleapis.com/tile/v1/viewport?session=${gl.s}&key=${gl.k}&zoom=${map.getZoom()}&north=${b.getNorth()}&south=${b.getSouth()}&east=${b.getEast()}&west=${b.getWest()}`);el.textContent=(await r.json()).copyright||'Map data © Google'}catch(_){el.textContent='Map data © Google'}}
-$('sat').onclick=async()=>{const names=['Map','Satellite'];if(ls.get('gkey'))names.push('Google');const next=(li+1)%names.length;let nl;
- try{nl=next===0?osm:next===1?sat:(await gLayer()).layer}catch(e){alert('Google tiles failed ('+e.message+'). Check the key, that Map Tiles API and billing are enabled, and that you are online.');return}
+$('sat').onclick=async()=>{const names=['Map','Satellite'];if(ls.get('gkey'))names.push('Google');let next=(li+1)%names.length,nl;
+ if(next===2){try{nl=(await gLayer()).layer}catch(e){alert(e.message&&e.message.startsWith('Google')?e.message:'Google tiles failed ('+(e.message||e)+'). Check you are online and the key is saved.');next=0;nl=osm}}else nl=next===0?osm:sat;
  [osm,sat,gl&&gl.layer].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l));nl.addTo(map);li=next;$('sat').textContent=names[(li+1)%names.length];gattr()};
 async function detail(id){const A=await all(),b=A.find(x=>x.id===id);if(!b)return;await show('detail');const el=$('v-detail');
  el.innerHTML=`<div class="row"><button class="s" id="back">Back</button><button class="p" id="ed">Edit</button></div><div id="phs"></div><button class="s" id="newph" type="button" style="width:100%">Add another photo of this boulder</button><h2>${esc(b.name)} <span class="g">${esc(b.grade)||'?'}</span></h2>${(b.country||b.region||b.sector)?'<p class="m">'+[b.country,b.region,b.sector,b.bname].filter(Boolean).map(esc).join(' &gt; ')+'</p>':''}<div id="bdband"></div>${noLine(b)?'<p class="m" style="color:var(--red)">No line drawn for this problem yet. Tap Edit to add one.</p>':''}<p class="m">${esc(faText(b))}</p><p class="m">${'★'.repeat(b.stars||0)}${'☆'.repeat(3-(b.stars||0))}</p>${propList(b).length?'<p class="m">'+propList(b).map(esc).join(', ')+'</p>':''}<p class="m">Logged ${fmt(b.created)}</p><p>${esc(b.desc)||'<span class="m">No description.</span>'}</p>${b.approach?'<p class="m"><b>Approach:</b> '+esc(b.approach)+'</p>':''}${b.video&&/^https?:\/\//i.test(b.video)?'<p><a href="'+esc(b.video)+'" target="_blank" rel="noopener">Beta video</a></p>':''}<div id="xs" class="chips"></div><p class="m">${b.lat!=null?b.lat.toFixed(6)+', '+b.lng.toFixed(6):'No coordinates'}</p><button class="s" id="up" style="width:100%">Upload topo to Drive</button><button class="d" id="rm">Delete boulder</button>`;
@@ -388,13 +397,13 @@ $('usep').onclick=async()=>{const M=new Map();(await all()).sort(byCreated).forE
  for(const o of [...M.values()].reverse()){const d=document.createElement('div'),c=document.createElement('canvas'),t=document.createElement('div');t.className='m';t.textContent=(o.b.sector||'No sector')+' - '+o.b.name;d.appendChild(c);d.appendChild(t);d.onclick=()=>{$('pkopt').hidden=true;if(!$('viewbox').hidden)useInto(o);else startFrom(o.b,o.bid,o.photo)};g.appendChild(d);thumb(c,{photo:o.photo,strokes:o.strokes})}$('pkopt').hidden=false};
 $('pkx').onclick=()=>{$('pkopt').hidden=true};
 let secs=[];
-async function loadSecs(){secs=[...new Set((await all()).filter(b=>!b.region||b.region.toLowerCase()===$('region').value.trim().toLowerCase()).map(b=>b.sector).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+async function loadSecs(){secs=[...new Set((await all()).filter(b=>!b.region||b.region.toLowerCase()===$('region').value.trim().toLowerCase()).map(b=>b.sector).filter(Boolean))].sort((a,b)=>a.localeCompare(b));secs=[...new Set([...secs,...impSecs().map(s=>s.name)])].sort((a,b)=>a.localeCompare(b))}
 function sugg(){const q=$('sector').value.trim().toLowerCase(),sg=$('sugg'),m=secs.filter(s=>s.toLowerCase()!==q&&(!q||s.toLowerCase().includes(q))).sort((a,b)=>(b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q))||a.localeCompare(b));
  sg.innerHTML='';m.slice(0,8).forEach(s=>{const d=document.createElement('div');d.textContent=s;d.onclick=()=>{$('sector').value=s;sg.hidden=true};sg.appendChild(d)});sg.hidden=!m.length}
 $('sector').oninput=sugg;$('sector').onfocus=async()=>{await loadSecs();sugg()};
 $('sector').onblur=()=>setTimeout(()=>{$('sugg').hidden=true;const m=secs.find(s=>s.toLowerCase()===$('sector').value.trim().toLowerCase());if(m)$('sector').value=m},250);
 async function renderMore(){const A=await all(),t=+ls.get('lastbk')||0,n=A.filter(b=>new Date(b.created)>t).length;
- $('bkst').textContent=t?`Last backup: ${fmt(t)}. ${n} boulder${n==1?'':'s'} logged since.`:`No backup yet. ${A.length} boulder${A.length==1?'':'s'} stored on this phone only.`;$('mtk').value=ls.get('mtkey')||'';$('cid').value=ls.get('cid')||'';$('gk').value=ls.get('gkey')||'';if(ls.get('cid')&&navigator.onLine)gis().catch(()=>{})}
+ $('bkst').textContent=t?`Last backup: ${fmt(t)}. ${n} boulder${n==1?'':'s'} logged since.`:`No backup yet. ${A.length} boulder${A.length==1?'':'s'} stored on this phone only.`;$('mtk').value=ls.get('mtkey')||'';secStat();$('cid').value=ls.get('cid')||'';$('gk').value=ls.get('gkey')||'';if(ls.get('cid')&&navigator.onLine)gis().catch(()=>{})}
 const b2d=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)});
 let bk=null;const mark=()=>{ls.set('lastbk',Date.now());renderMore()};
 function dlf(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
@@ -468,9 +477,11 @@ $('ukc').onclick=()=>{if(!shown.length){alert('Nothing to export.');return}ukcIn
 $('ukcx').onclick=()=>{$('ukcopt').hidden=true};$('ukcsign').onclick=()=>signIn();
 $('ukcphone').onclick=async()=>{const f=await ukcFile();dlf(f);$('ukcs').textContent='Saved '+f.name+' to your phone.'};
 $('ukcdrive').onclick=async()=>{if(!await authed())return;const f=await ukcFile();$('ukcs').textContent='Uploading to Drive…';try{await upload(f.name,f,'UKC missing climbs upload file');$('ukcs').textContent='Uploaded '+f.name+' to the Boulder Log folder in Drive.'}catch(e){$('ukcs').textContent='Upload failed ('+e.message+'). Sign in again and retry.';tok=null}};
-$('kmz').onclick=async()=>{const A=(await all()).filter(b=>b.lat!=null);if(!A.length){alert('No boulders with coordinates yet.');return}
+async function kmzFile(){const A=(await all()).filter(b=>b.lat!=null);if(!A.length){alert('No boulders with coordinates yet.');return null}
  const kml='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Boulder Log</name>'+A.map(b=>`<Placemark><name>${esc(b.name)} ${esc(b.grade)}</name><description>${esc([b.sector,b.desc].filter(Boolean).join(' - '))}</description><Point><coordinates>${b.lng},${b.lat},0</coordinates></Point></Placemark>`).join('')+'</Document></kml>';
- await out(new File([zip1('doc.kml',new TextEncoder().encode(kml))],'boulders.kmz',{type:'application/vnd.google-earth.kmz'}))};
+ return new File([zip1('doc.kml',new TextEncoder().encode(kml))],'boulders.kmz',{type:'application/vnd.google-earth.kmz'})}
+$('kmz').onclick=async()=>{const f=await kmzFile();if(f)await out(f)};
+$('kmzdrive').onclick=async()=>{const f=await kmzFile();if(!f)return;if(!await authed())return;try{await upload(f.name,f,'Boulder pins (KMZ)');alert('Uploaded '+f.name+' to the Boulder Log folder in Drive.')}catch(e){alert('Upload failed ('+e.message+'). Sign in again and retry.');tok=null}};
 $('gksave').onclick=()=>{ls.set('gkey',$('gk').value.trim());gl=null;alert('Saved. Google appears in the map layer button.')};
 $('pdf').onclick=()=>{if(!shown.length){alert('Nothing to export.');return}const n=pdfSet().length;$('pdfs').textContent=n+' boulder'+(n==1?'':'s')+' in this PDF.'+nlTxt();$('pdfname').value='Boulder topos '+new Date().toISOString().slice(0,10);const rs=[...new Set(pdfSet().map(b=>b.region&&b.country?b.region+', '+b.country:'').filter(Boolean))];$('pdfreg').value=rs.length?rs.join(' / '):(ls.get('region')||'Hampi, India');$('pdfopt').hidden=false};
 $('pdfx').onclick=()=>{$('pdfopt').hidden=true};$('pdfsign').onclick=()=>signIn();
@@ -499,6 +510,36 @@ $('satgo').onclick=async()=>{const nat=satNat(),bnd=satMap.getBounds();let zc=Ma
  const fs2=Math.max(12,Math.round(c.width*.028));x.font='bold '+fs2+'px sans-serif';x.textBaseline='bottom';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.6)';x.fillStyle='#fff';const t='Imagery © '+(ls.get('mtkey')?'MapTiler':'Esri');x.strokeText(t,8,c.height-6);x.fillText(t,8,c.height-6);
  const f=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!$('lat').value){const m=satMap.getCenter();$('lat').value=m.lat.toFixed(6);$('lng').value=m.lng.toFixed(6)}
  $('satopt').hidden=true;await pick(f)};
+
+
+// ---- imported sectors (KMZ/KML) ----
+const impSecs=()=>{try{const a=JSON.parse(ls.get('secs')||'[]');return Array.isArray(a)?a.filter(s=>s&&typeof s.name==='string'&&isFinite(s.lat)&&isFinite(s.lng)):[]}catch(_){return[]}};
+async function unzipAll(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('That is not a valid KMZ (zip) file');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+  if(name.endsWith('/'))continue;const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u.subarray(st,st+csz);let bytes;
+  if(meth===0)bytes=data;else if(meth===8){bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else continue;out.push({name,bytes})}return out}
+function parseKml(txt){const d=new DOMParser().parseFromString(txt,'application/xml');if(d.querySelector('parsererror'))throw new Error('Could not read the KML');const res=[];
+ d.querySelectorAll('Placemark').forEach(pm=>{const nm=(pm.querySelector('name')||{}).textContent;if(!nm||!nm.trim())return;
+  const co=el=>el.textContent.trim().split(/\s+/).map(t=>t.split(',').map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>[+a[1].toFixed(6),+a[0].toFixed(6)]);
+  const pg=pm.querySelector('Polygon outerBoundaryIs coordinates')||pm.querySelector('Polygon coordinates');let poly=null,pts=[];
+  if(pg){poly=co(pg);pts=poly}else{const c=pm.querySelector('Point coordinates')||pm.querySelector('LineString coordinates');if(c)pts=co(c)}
+  if(!pts.length)return;if(poly&&poly.length>150){const st=Math.ceil(poly.length/150);poly=poly.filter((_,i)=>i%st===0)}
+  res.push({name:nm.trim().slice(0,80),lat:+(pts.reduce((a,p)=>a+p[0],0)/pts.length).toFixed(6),lng:+(pts.reduce((a,p)=>a+p[1],0)/pts.length).toFixed(6),poly:poly&&poly.length>=3?poly:null})});return res}
+function sectorAt(la,lo){const A=impSecs(),inP=poly=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[yi,xi]=poly[i],[yj,xj]=poly[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c},
+ h=s=>{const R=6371000,r=Math.PI/180,a=Math.sin((s.lat-la)*r/2)**2+Math.cos(la*r)*Math.cos(s.lat*r)*Math.sin((s.lng-lo)*r/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
+ const hit=A.find(s=>s.poly&&inP(s.poly));if(hit)return hit;let best=null,bd=1e9;A.forEach(s=>{const d=h(s);if(d<bd){bd=d;best=s}});return best&&bd<=300?best:null}
+function autoSec(){if($('sector').value.trim())return'';const la=parseFloat($('lat').value),lo=parseFloat($('lng').value);if(isNaN(la)||isNaN(lo))return'';const s=sectorAt(la,lo);if(!s)return'';$('sector').value=s.name;return'. Sector set to '+s.name+' from your imported sectors.'}
+function secStat(){const a=impSecs();$('secst').textContent=a.length?a.length+' sector'+(a.length==1?'':'s')+' imported: '+a.slice(0,8).map(s=>s.name).join(', ')+(a.length>8?'…':''):'No sectors imported.'}
+$('secimp').onclick=()=>$('secfile').click();
+$('secfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const buf=await f.arrayBuffer(),u=new Uint8Array(buf);let txt;
+  if(u[0]===0x50&&u[1]===0x4b){const ents=await unzipAll(buf),k=ents.find(x=>/^doc\.kml$/i.test(x.name))||ents.find(x=>/\.kml$/i.test(x.name));if(!k)throw new Error('There is no KML inside that KMZ');txt=new TextDecoder().decode(k.bytes)}else txt=new TextDecoder().decode(buf);
+  let found=parseKml(txt);if(!found.length){alert('No named places were found in that file.');return}found=found.slice(0,300);
+  if(!confirm('Found '+found.length+' sector'+(found.length==1?'':'s')+': '+found.slice(0,10).map(s=>s.name).join(', ')+(found.length>10?'…':'')+'.\n\nImport them? Sectors with the same name are updated.'))return;
+  const m=new Map(impSecs().map(s=>[s.name.toLowerCase(),s]));found.forEach(s=>m.set(s.name.toLowerCase(),s));ls.set('secs',JSON.stringify([...m.values()].slice(0,400)));secStat()}
+ catch(err){alert('Could not import: '+err.message)}};
+$('secclr').onclick=()=>{if(impSecs().length&&confirm('Remove all imported sectors? Logged problems are not affected.')){ls.set('secs','[]');secStat()}};
 
 // ---- reorder ----
 let ordList=[];
@@ -538,4 +579,5 @@ if('serviceWorker'in navigator){let rl=false;navigator.serviceWorker.addEventLis
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ready(w)})});
   reg.update().catch(()=>{})})}
 show('list');
+setTimeout(()=>{const sp=$('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),450)},900);
 </script></body></html>
