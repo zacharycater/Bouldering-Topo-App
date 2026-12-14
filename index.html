@@ -56,7 +56,7 @@ select.w{width:100%;padding:11px;font:inherit;border:1px solid var(--line);borde
 <header><h1 id="ttl">Topo Creator</h1><span id="net"></span></header>
 <main>
 <section id="v-list"><div class="bar"><select id="fs"></select><select id="fg"></select></div><div class="bar"><button class="s" id="pdf" type="button" style="flex:1">Export PDF</button><button class="s" id="ukc" type="button" style="flex:1">UKC file</button></div><div class="bar"><button class="s" id="ord" type="button" style="flex:1">Reorder problems</button><button class="s" id="xp" type="button" style="flex:1">theCrag / The Topo</button></div><h3 id="gbt" style="margin:4px 0 6px">Sectors Grading</h3><div id="gband"></div><label style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><input type="checkbox" id="selall">Select all shown</label><div id="items"></div></section>
-<section id="v-map"><div id="map"></div><div id="mapbar"><button class="p" id="sat" type="button">Satellite</button><span>Tiles you view are kept for offline use</span></div><div id="gattr" hidden style="position:absolute;left:6px;bottom:6px;z-index:1000;background:#fffc;padding:2px 6px;font-size:11px;border-radius:4px;color:#000"></div></section>
+<section id="v-map"><div id="map"></div><div id="mapbar"><button class="p" id="sat" type="button">Satellite</button><button class="s" id="locate" type="button" style="background:var(--card)">Locate me</button><button class="s" id="locstop" type="button" hidden style="background:var(--card)">Stop location</button><span>Tiles you view are kept for offline use</span></div><div id="locinfo" hidden style="position:absolute;left:10px;top:10px;z-index:1000;max-width:60%;background:#fffd;color:#000;padding:4px 9px;border-radius:6px;font-size:12px;box-shadow:0 1px 4px #0006"></div><div id="gattr" hidden style="position:absolute;left:6px;bottom:6px;z-index:1000;background:#fffc;padding:2px 6px;font-size:11px;border-radius:4px;color:#000"></div></section>
 <section id="v-add">
  <div id="viewbox" hidden><label>This photo shows</label><select id="viewof" class="w"></select><p class="m" id="viewnote"></p></div>
 <div id="pf1">
@@ -113,6 +113,8 @@ select.w{width:100%;padding:11px;font:inherit;border:1px solid var(--line);borde
  <h3>Export pins</h3><p class="m">GPX opens in offline maps apps such as Organic Maps or OsmAnd. KMZ opens in Google Earth or Google My Maps.</p>
  <div class="row"><button class="s" id="gpx" type="button">Export GPX</button><button class="s" id="kmz" type="button">Export KMZ</button></div>
  <button class="s" id="kmzdrive" type="button" style="margin-top:8px">Upload KMZ to Google Drive</button>
+ <h3>Offline maps</h3><p class="m">The app keeps the map tiles you view, so browse the Hampi area on Wi-Fi at the zoom levels you want and they stay available offline. It cannot bulk-download a whole area, because OpenStreetMap's servers do not allow that. For a full offline map with footpaths, use a free app such as Organic Maps or OsmAnd: download the Hampi area there, then import the GPX or KMZ pins exported above.</p>
+ <p class="m" id="tcs"></p><button class="s" id="tcclr" type="button">Clear cached map tiles</button>
  <h3>Sectors</h3><p class="m">Import a KMZ or KML of your sector outlines or pins, for example from Google Earth or My Maps. Imported sectors show on the Map tab, appear as suggestions when you type a sector, and fill in the sector automatically after a GPS fix when you are inside one (or within 300 m of a pin).</p>
  <div class="row"><button class="s" id="secimp" type="button">Import sector KMZ</button><button class="s" id="secclr" type="button">Clear sectors</button></div><input type="file" id="secfile" hidden accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/octet-stream"><p class="m" id="secst"></p>
  <h3>Want to improve satellite imagery?</h3><p class="m">The default satellite view is fairly coarse. Both options below are optional, use your own key, and the key stays on this phone.</p>
@@ -235,7 +237,7 @@ $('save').onclick=async()=>{
 
 // ---- views ----
 const T={list:'Boulders',map:'Map',add:'New boulder',detail:'Boulder',more:'More'};let map,layer;
-async function show(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+async function show(v){if(v!=='map'&&locW!=null)stopLoc();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='detail'?'list':v)));$('ttl').textContent='Topo Creator';
  if(v==='list')await renderList();if(v==='map')await renderMap();if(v==='more')await renderMore();if(v==='add'&&!editing){if(!$('when').value)setWhen();if(!$('lat').value)gps()}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='add'&&editing)resetForm();show(b.dataset.v)});
@@ -352,7 +354,7 @@ if(cov){doc.setPage(1);let y=covY+2;doc.setFont('helvetica','bold').setFontSize(
  return doc.output('blob')}
 const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png',SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';const MT='https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=';let osm,sat,isSat=false;function setSat(){const k=ls.get('mtkey');sat.setUrl(k?MT+k:SAT);sat.options.maxNativeZoom=k?19:17}
 async function renderMap(){if(!map){map=L.map('map').setView([15.335,76.46],13);
-  osm=L.tileLayer(OSM,{maxZoom:19,crossOrigin:true,attribution:'© OpenStreetMap contributors'}).addTo(map);sat=L.tileLayer(SAT,{maxZoom:19,maxNativeZoom:17,crossOrigin:true,attribution:'Imagery © Esri / MapTiler'});setSat();layer=L.layerGroup().addTo(map);map.on('moveend',gattr)}
+  osm=L.tileLayer(OSM,{maxZoom:19,crossOrigin:true,attribution:'© OpenStreetMap contributors'}).addTo(map);sat=L.tileLayer(SAT,{maxZoom:19,maxNativeZoom:17,crossOrigin:true,attribution:'Imagery © Esri / MapTiler'});setSat();layer=L.layerGroup().addTo(map);map.on('moveend',gattr);map.on('dragstart',()=>{locFollow=false})}
  setTimeout(()=>map.invalidateSize(),50);layer.clearLayers();const pts=[];
  for(const s of impSecs()){if(s.poly)L.polygon(s.poly,{color:'#e08a00',weight:2,fillOpacity:.08,interactive:false}).addTo(layer);L.circleMarker([s.lat,s.lng],{radius:5,color:'#e08a00',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).bindTooltip(s.name,{permanent:true,direction:'right',className:'sectip'}).addTo(layer)}
  for(const b of await all()){if(b.lat==null)continue;pts.push([b.lat,b.lng]);
@@ -378,7 +380,7 @@ $('sat').onclick=async()=>{const names=['Map','Satellite'];if(ls.get('gkey'))nam
  if(next===2){try{nl=(await gLayer()).layer}catch(e){alert(e.message&&e.message.startsWith('Google')?e.message:'Google tiles failed ('+(e.message||e)+'). Check you are online and the key is saved.');next=0;nl=osm}}else nl=next===0?osm:sat;
  [osm,sat,gl&&gl.layer].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l));nl.addTo(map);li=next;$('sat').textContent=names[(li+1)%names.length];gattr()};
 async function detail(id){const A=await all(),b=A.find(x=>x.id===id);if(!b)return;await show('detail');const el=$('v-detail');
- el.innerHTML=`<div class="row"><button class="s" id="back">Back</button><button class="p" id="ed">Edit</button></div><div id="phs"></div><button class="s" id="newph" type="button" style="width:100%">Add another photo of this boulder</button><h2>${esc(b.name)} <span class="g">${esc(b.grade)||'?'}</span></h2>${(b.country||b.region||b.sector)?'<p class="m">'+[b.country,b.region,b.sector,b.bname].filter(Boolean).map(esc).join(' &gt; ')+'</p>':''}<div id="bdband"></div>${noLine(b)?'<p class="m" style="color:var(--red)">No line drawn for this problem yet. Tap Edit to add one.</p>':''}<p class="m">${esc(faText(b))}</p><p class="m">${'★'.repeat(b.stars||0)}${'☆'.repeat(3-(b.stars||0))}</p>${propList(b).length?'<p class="m">'+propList(b).map(esc).join(', ')+'</p>':''}<p class="m">Logged ${fmt(b.created)}</p><p>${esc(b.desc)||'<span class="m">No description.</span>'}</p>${b.approach?'<p class="m"><b>Approach:</b> '+esc(b.approach)+'</p>':''}${b.video&&/^https?:\/\//i.test(b.video)?'<p><a href="'+esc(b.video)+'" target="_blank" rel="noopener">Beta video</a></p>':''}<div id="xs" class="chips"></div><p class="m">${b.lat!=null?b.lat.toFixed(6)+', '+b.lng.toFixed(6):'No coordinates'}</p><button class="s" id="up" style="width:100%">Upload topo to Drive</button><button class="d" id="rm">Delete boulder</button>`;
+ el.innerHTML=`<div class="row"><button class="s" id="back">Back</button><button class="p" id="ed">Edit</button></div><div id="phs"></div><button class="s" id="newph" type="button" style="width:100%">Add another photo of this boulder</button><h2>${esc(b.name)} <span class="g">${esc(b.grade)||'?'}</span></h2>${(b.country||b.region||b.sector)?'<p class="m">'+[b.country,b.region,b.sector,b.bname].filter(Boolean).map(esc).join(' &gt; ')+'</p>':''}<div id="bdband"></div>${noLine(b)?'<p class="m" style="color:var(--red)">No line drawn for this problem yet. Tap Edit to add one.</p>':''}<p class="m">${esc(faText(b))}</p><p class="m">${'★'.repeat(b.stars||0)}${'☆'.repeat(3-(b.stars||0))}</p>${propList(b).length?'<p class="m">'+propList(b).map(esc).join(', ')+'</p>':''}<p class="m">Logged ${fmt(b.created)}</p><p>${esc(b.desc)||'<span class="m">No description.</span>'}</p>${b.approach?'<p class="m"><b>Approach:</b> '+esc(b.approach)+'</p>':''}${b.video&&/^https?:\/\//i.test(b.video)?'<p><a href="'+esc(b.video)+'" target="_blank" rel="noopener">Beta video</a></p>':''}<div id="xs" class="chips"></div><p class="m">${b.lat!=null?b.lat.toFixed(6)+', '+b.lng.toFixed(6)+' <a href="geo:'+b.lat+','+b.lng+'?q='+b.lat+','+b.lng+'('+encodeURIComponent(b.name)+')">Open in maps app</a>':'No coordinates'}</p><button class="s" id="up" style="width:100%">Upload topo to Drive</button><button class="d" id="rm">Delete boulder</button>`;
  $('back').onclick=()=>show('list');$('ed').onclick=()=>edit(b);$('newph').onclick=()=>newPhoto(b);(b.extra||[]).forEach(bl=>{const im=document.createElement('img');im.src=URL.createObjectURL(bl);im.style.cssText='width:96px;height:96px;object-fit:cover;border-radius:8px';im.onclick=()=>window.open(im.src);$('xs').appendChild(im)});
  $('up').onclick=async()=>{if(!b.photo){alert('This boulder has no photo.');return}if(!await authed())return;const c=document.createElement('canvas');draw(c,await createImageBitmap(b.photo),b.strokes,null,0,false,b.mk);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
   try{await upload((b.sector?b.sector+' - ':'')+b.name+' '+(b.grade||'')+'.jpg',bl,[faText(b),propList(b).join(', '),b.desc,b.lat!=null&&b.lat+', '+b.lng].filter(Boolean).join('\n'));alert('Uploaded to Drive.')}catch(e){alert('Upload failed ('+e.message+'). Sign in again and retry.');tok=null}};$('rm').onclick=async()=>{if(confirm('Delete this boulder?')){await del(id);show('list')}};
@@ -413,7 +415,7 @@ function sugg(){const q=$('sector').value.trim().toLowerCase(),sg=$('sugg'),m=se
 $('sector').oninput=sugg;$('sector').onfocus=async()=>{await loadSecs();sugg()};
 $('sector').onblur=()=>setTimeout(()=>{$('sugg').hidden=true;const m=secs.find(s=>s.toLowerCase()===$('sector').value.trim().toLowerCase());if(m)$('sector').value=m},250);
 async function renderMore(){const A=await all(),t=+ls.get('lastbk')||0,n=A.filter(b=>new Date(b.created)>t).length;
- $('bkst').textContent=t?`Last backup: ${fmt(t)}. ${n} boulder${n==1?'':'s'} logged since.`:`No backup yet. ${A.length} boulder${A.length==1?'':'s'} stored on this phone only.`;$('mtk').value=ls.get('mtkey')||'';secStat();$('cid').value=ls.get('cid')||'';$('gk').value=ls.get('gkey')||'';if(ls.get('cid')&&navigator.onLine)gis().catch(()=>{})}
+ $('bkst').textContent=t?`Last backup: ${fmt(t)}. ${n} boulder${n==1?'':'s'} logged since.`:`No backup yet. ${A.length} boulder${A.length==1?'':'s'} stored on this phone only.`;$('mtk').value=ls.get('mtkey')||'';secStat();tileStat();$('cid').value=ls.get('cid')||'';$('gk').value=ls.get('gkey')||'';if(ls.get('cid')&&navigator.onLine)gis().catch(()=>{})}
 const b2d=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)});
 let bk=null;const mark=()=>{ls.set('lastbk',Date.now());renderMore()};
 function dlf(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
@@ -550,6 +552,28 @@ $('secfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const m=new Map(impSecs().map(s=>[s.name.toLowerCase(),s]));found.forEach(s=>m.set(s.name.toLowerCase(),s));ls.set('secs',JSON.stringify([...m.values()].slice(0,400)));secStat()}
  catch(err){alert('Could not import: '+err.message)}};
 $('secclr').onclick=()=>{if(impSecs().length&&confirm('Remove all imported sectors? Logged problems are not affected.')){ls.set('secs','[]');secStat()}};
+
+
+// ---- live location on the map ----
+let locW=null,locDot=null,locAcc=null,locFollow=true,locBoulders=[];
+const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+function stopLoc(msg){if(locW!=null){navigator.geolocation.clearWatch(locW);locW=null}if(map){if(locDot){map.removeLayer(locDot);locDot=null}if(locAcc){map.removeLayer(locAcc);locAcc=null}}
+ $('locstop').hidden=true;$('locate').textContent='Locate me';const i=$('locinfo');if(msg){i.hidden=false;i.textContent=msg}else i.hidden=true}
+async function startLoc(){if(!navigator.geolocation){alert('Location is not available on this device.');return}
+ if(locW!=null){locFollow=true;if(locDot)map.setView(locDot.getLatLng(),Math.max(map.getZoom(),16));return}
+ locBoulders=(await all()).filter(b=>b.lat!=null);locFollow=true;const inf=$('locinfo');inf.hidden=false;inf.textContent='Finding your location…';$('locstop').hidden=false;$('locate').textContent='Re-centre';let first=true;
+ locW=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy;
+  if(!locDot){locAcc=L.circle(ll,{radius:acc,color:'#1f7ae0',weight:1,fillOpacity:.12,interactive:false}).addTo(map);locDot=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f7ae0',fillOpacity:1,interactive:false}).addTo(map)}
+  else{locDot.setLatLng(ll);locAcc.setLatLng(ll);locAcc.setRadius(acc)}
+  if(first||locFollow){map.setView(ll,first?Math.max(map.getZoom(),16):map.getZoom());first=false}
+  let t='± '+Math.round(acc)+' m';const sc=sectorAt(ll[0],ll[1]);if(sc)t+=' · '+sc.name;let nb=null,nd=1e12;for(const b of locBoulders){const d=hav(ll[0],ll[1],b.lat,b.lng);if(d<nd){nd=d;nb=b}}
+  if(nb)t+=' · Nearest: '+nb.name+' '+(nd<1000?Math.round(nd)+' m':(nd/1000).toFixed(1)+' km');inf.textContent=t},
+  err=>{if(err.code===1)stopLoc('Location permission denied. Allow location for this site in Chrome settings, then tap Locate me.');else inf.textContent=err.code===2?'Location unavailable right now.':'Still looking for a GPS fix…'},
+  {enableHighAccuracy:true,maximumAge:5000,timeout:25000})}
+$('locate').onclick=startLoc;$('locstop').onclick=()=>stopLoc();
+// ---- cached tiles ----
+async function tileStat(){try{const k=await (await caches.open('tiles')).keys();$('tcs').textContent=k.length+' map tile'+(k.length==1?'':'s')+' cached on this phone (roughly '+Math.max(0.1,Math.round(k.length*20/102.4)/10)+' MB).'}catch(_){$('tcs').textContent=''}}
+$('tcclr').onclick=async()=>{if(confirm('Remove all cached map tiles? You will need a connection to see maps again.')){try{await caches.delete('tiles')}catch(_){}tileStat()}};
 
 // ---- reorder ----
 let ordList=[];
