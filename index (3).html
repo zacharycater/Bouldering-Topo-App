@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#232826"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><title>Topo Creator</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--ink:#232826;--paper:#eef0ea;--card:#fff;--mute:#677069;--line:#d3d7cf;--acc:#3e6b48;--acc-t:#fff;--red:#e5382b}
+@media(prefers-color-scheme:dark){:root{--ink:#e9ece6;--paper:#171a18;--card:#222725;--mute:#97a199;--line:#363c38;--acc:#7fb58a;--acc-t:#10150f}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:16px/1.4 system-ui,sans-serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.01em}
+#net{font-size:13px;color:var(--mute)}#net.off::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px}
+main{flex:1;overflow:auto;position:relative}
+section{display:none;padding:14px 16px 24px}section.on{display:block}
+#v-map{padding:0;height:100%}#v-map.on{display:block}#map{height:100%;min-height:300px}
+nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:var(--card)}
+nav button{flex:1;padding:14px 0;border:0;background:none;color:var(--mute);font:600 15px system-ui;border-top:3px solid transparent}
+nav button.on{color:var(--ink);border-top-color:var(--acc)}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;cursor:pointer}
+.item canvas,.item .ph{width:92px;height:92px;object-fit:cover;flex:none;background:var(--line)}
+.item div.t{padding:10px 10px 10px 0;min-width:0}.item b{display:block;font-size:17px}
+.g{display:inline-block;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;background:var(--acc);color:var(--acc-t);border-radius:6px;padding:1px 8px;margin-right:6px}
+.m{color:var(--mute);font-size:14px}.empty{text-align:center;color:var(--mute);margin-top:60px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+input,textarea{width:100%;padding:11px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button.p,button.s,button.d{padding:12px 14px;font:700 15px system-ui;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-t);margin-top:8px}
+button.s{background:none;color:var(--ink);border-color:var(--line)}button.d{background:none;color:var(--red);border-color:var(--red)}
+button.p.full{width:100%;padding:15px;margin-top:20px}
+canvas.topo{max-width:100%;max-height:58vh;width:auto;border-radius:10px;touch-action:pan-y;display:block;margin:10px auto 0;background:var(--line)}canvas.topo.dr{touch-action:none;outline:3px solid var(--red)}
+#v-detail h2{margin:12px 0 4px}
+h3{margin:22px 0 6px;font-size:16px}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}#splash img{width:128px;height:128px;border-radius:24px}#splash b{font-size:26px;letter-spacing:.5px;font-weight:700}
+.sectip{background:#fffd;border:0;box-shadow:none;color:#000;font-size:12px;font-weight:600;padding:1px 5px}
+.sec{font-weight:600;color:var(--acc);margin:1px 0 5px}
+#pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:55vh;overflow:auto;margin:10px 0}#pkg canvas{width:100%;aspect-ratio:1;border-radius:8px;display:block}#pkg .m{font-size:12px}
+.lgr{padding:9px 0;border-bottom:1px solid var(--line)}.dot{display:inline-block;width:22px;height:22px;border-radius:50%;color:#fff;text-align:center;line-height:22px;font-size:13px;font-weight:700;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chips .s{margin:0;padding:8px 12px;font-size:14px}
+.st{color:#c98a00;margin-right:6px;font-size:17px}.star{font-size:26px;padding:6px;margin-top:0}
+button.s.tg.on{background:var(--acc);color:var(--acc-t);border-color:var(--acc)}
+.sheet select{width:100%;padding:11px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
+#sugg{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-top:4px;max-height:220px;overflow:auto}#sugg div{padding:12px;border-bottom:1px solid var(--line)}#sugg div:last-child{border:0}
+.ck{display:flex;align-items:center;padding:0 0 0 12px;margin:0}.ck input,#selall,#pdfmap{width:24px;height:24px;padding:0;margin:0;accent-color:var(--acc)}
+.item .x{align-self:center;margin:0 10px 0 auto;padding:8px 10px;border:1px solid var(--red);color:var(--red);background:none;border-radius:8px;font:600 13px system-ui}
+#pdfopt,#ukcopt,#pkopt,#ordopt,#xpopt,#satopt{position:fixed;inset:0;background:#0007;z-index:4000;display:flex;align-items:flex-end}[hidden]{display:none!important}
+#pdfopt[hidden],#ukcopt[hidden],#pkopt[hidden],#ordopt[hidden],#xpopt[hidden],#satopt[hidden]{display:none}
+.gb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0}.gl{font-size:12px}.gl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}.gbr{margin:0 0 8px}#gband{margin:0 0 10px}#satmap{height:56vh;border-radius:10px;margin:8px 0}
+select.w{width:100%;padding:11px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
+.sheet{background:var(--card);width:100%;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}.sheet button{display:block;width:100%}#v-more button{display:block;width:100%}#v-more .row button{width:auto}
+.bar{display:flex;gap:8px;margin-bottom:12px}.bar select{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.bar button{margin:0}
+#v-map{position:relative}#mapbar{position:absolute;top:10px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#mapbar button{margin:0;box-shadow:0 1px 4px #0006}#mapbar span{background:var(--card);color:var(--ink);padding:4px 8px;border-radius:6px;font-size:13px}
+#upd{display:none;position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:3000;background:var(--ink);color:var(--paper);padding:13px 14px;border-radius:10px;font-weight:700;text-align:center}
+</style></head><body><div id="splash"><img src="icon-192.png" alt=""><b>Topo Creator</b></div>
+<header><h1 id="ttl">Topo Creator</h1><span id="net"></span></header>
+<main>
+<section id="v-list"><div class="bar"><select id="fs"></select><select id="fg"></select></div><div class="bar"><button class="s" id="pdf" type="button" style="flex:1">Export PDF</button><button class="s" id="ukc" type="button" style="flex:1">UKC file</button></div><div class="bar"><button class="s" id="ord" type="button" style="flex:1">Reorder problems</button><button class="s" id="xp" type="button" style="flex:1">theCrag / The Topo</button></div><h3 id="gbt" style="margin:4px 0 6px">Sectors Grading</h3><div id="gband"></div><label style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><input type="checkbox" id="selall">Select all shown</label><div id="items"></div></section>
+<section id="v-map"><div id="map"></div><div id="mapbar"><button class="p" id="sat" type="button">Satellite</button><button class="s" id="locate" type="button" style="background:var(--card)">Locate me</button><button class="s" id="locstop" type="button" hidden style="background:var(--card)">Stop location</button><span>Tiles you view are kept for offline use</span></div><div id="locinfo" hidden style="position:absolute;left:10px;top:10px;z-index:1000;max-width:60%;background:#fffd;color:#000;padding:4px 9px;border-radius:6px;font-size:12px;box-shadow:0 1px 4px #0006"></div><div id="gattr" hidden style="position:absolute;left:6px;bottom:6px;z-index:1000;background:#fffc;padding:2px 6px;font-size:11px;border-radius:4px;color:#000"></div></section>
+<section id="v-add">
+ <div id="viewbox" hidden><label>This photo shows</label><select id="viewof" class="w"></select><p class="m" id="viewnote"></p></div>
+<div id="pf1">
+ <label>Problem name</label><input id="name" placeholder="Proposed name" autocomplete="off">
+ <label>Stars</label><div id="stars" class="row"></div>
+ <button class="s tg" id="sit" type="button" style="width:100%">Sit start</button>
+ <label>Properties <span class="m" id="pcount"></span></label>
+ <div class="m" style="margin:0 0 6px">Steepness</div><div class="chips" id="steepbox"></div>
+ <div class="m" style="margin:10px 0 6px">Style (The Topo suggests about five properties in total)</div><div class="chips" id="propsbox"></div>
+ <button class="s tg" id="proj" type="button" style="width:100%;margin-top:14px">Project (not climbed yet)</button>
+ <div id="faall"><label>First ascent</label><div class="row" id="fas"></div>
+ <div id="fabox"><label>First ascent by</label><input id="fa" value="Zach Cater" autocomplete="off"><label>First ascent date (year or full date)</label><input id="fad" placeholder="e.g. 2026 or 2026-11-24" autocomplete="off"></div></div>
+</div>
+ <div class="row"><div><label>Country</label><input id="country" value="India" autocomplete="off"></div><div><label>Region</label><input id="region" value="Hampi" autocomplete="off"></div></div>
+ <label>Sector (optional)</label><input id="sector" placeholder="e.g. Hemakuta Hill" autocomplete="off"><div id="sugg" hidden></div>
+ <label>Boulder name (optional)</label><input id="bname" placeholder="e.g. Banana Boulder" autocomplete="off"><div id="pfg"><label>Grade</label><input id="grade" list="grades" placeholder="e.g. 6B or V4"><datalist id="grades"></datalist></div>
+ <label>Photo</label>
+ <div class="row"><button class="p" id="cam" type="button">Take photo</button><button class="s" id="gal" type="button">Choose photo</button></div>
+ <button class="s" id="satpic" type="button" style="width:100%">Draw on a satellite view</button>
+ <button class="s" id="usep" type="button" style="width:100%">Use a logged photo</button>
+ <input id="fcam" type="file" accept="image/*" capture="environment" hidden><input id="fgal" type="file" accept="image/*" hidden>
+ <div id="drawbox" hidden>
+  <canvas class="topo" id="cv"></canvas>
+  <p class="m" style="margin:6px 0">Pick a tool and mark the photo. Choose Scroll to move the page again.</p>
+  <div class="row"><button class="p" id="m-scroll" type="button">Scroll</button><button class="s" id="m-free" type="button">Freehand</button><button class="s" id="m-tap" type="button">Tap points</button></div>
+  <div class="row"><button class="s" id="m-start" type="button">Start</button><button class="s" id="m-top" type="button">Top</button><button class="s" id="tapend" type="button" hidden>Finish line</button></div>
+  <div class="row"><button class="s" id="undo" type="button">Undo</button><button class="s" id="clr" type="button">Clear</button></div>
+  <button class="s" id="rot" type="button" style="width:100%">Rotate photo 90°</button>
+ </div>
+ <div id="morebox" hidden><label>Other photos of this problem</label><div class="chips" id="mth"></div></div>
+ <div id="pf2">
+ <label>Description</label><textarea id="desc" rows="3" placeholder="Start, line, top-out, landing…"></textarea>
+ <label>Approach notes (optional)</label><textarea id="approach" rows="3" placeholder="How to get there, parking, access…"></textarea>
+ <label>Extra photos</label><button class="s" id="xadd" type="button" style="width:100%">Add photos</button><input id="fx" type="file" accept="image/*" multiple hidden><div class="chips" id="xth" style="margin-top:8px"></div>
+ <label>Beta video link (optional)</label><input id="video" placeholder="https://..." inputmode="url" autocomplete="off">
+</div>
+ <label>Date and time</label><input id="when" type="datetime-local">
+ <label>Location</label>
+ <div class="row"><input id="lat" inputmode="decimal" placeholder="Latitude (15.3350)"><input id="lng" inputmode="decimal" placeholder="Longitude (76.4600)"></div>
+ <p class="m" id="gpsmsg" style="margin:6px 0"></p><button class="s" id="regps" type="button">Get GPS again</button>
+ <button class="p full" id="save" type="button">Save boulder</button><button class="s" id="cancel" type="button" hidden style="width:100%;margin-top:8px">Cancel edit</button>
+</section>
+<section id="v-detail"></section>
+<section id="v-more">
+ <h3 style="margin-top:0">Backup</h3><p class="m" id="bkst"></p>
+ <button class="p" id="mkbk" type="button">Create backup file</button>
+ <div id="bkout" hidden><div class="row"><button class="p" id="bkshare" type="button">Upload to Drive</button><button class="s" id="bkdl" type="button">Save to phone</button></div></div>
+ <button class="s" id="imp" type="button" style="margin-top:12px">Import backup file</button><input id="fimp" type="file" accept=".json,application/json" hidden><p class="m" id="impmsg"></p>
+ <h3>Google Drive</h3><p class="m" id="drst">Paste your own Google client ID, save it, then sign in. The app can only see files it creates itself.</p>
+ <input id="cid" placeholder="Client ID ending .apps.googleusercontent.com" autocomplete="off">
+ <button class="s" id="cidsave" type="button" style="margin-top:8px">Save client ID</button>
+ <button class="p" id="drsign" type="button" style="margin-top:8px">Sign in to Google Drive</button>
+ <button class="s" id="drup" type="button" style="margin-top:8px">Back up to Drive now</button>
+ <h3>Export pins</h3><p class="m">GPX opens in offline maps apps such as Organic Maps or OsmAnd. KMZ opens in Google Earth or Google My Maps.</p>
+ <div class="row"><button class="s" id="gpx" type="button">Export GPX</button><button class="s" id="kmz" type="button">Export KMZ</button></div>
+ <button class="s" id="kmzdrive" type="button" style="margin-top:8px">Upload KMZ to Google Drive</button>
+ <h3>Offline maps</h3><p class="m">The app keeps the map tiles you view, so browse the Hampi area on Wi-Fi at the zoom levels you want and they stay available offline. It cannot bulk-download a whole area, because OpenStreetMap's servers do not allow that. For a full offline map with footpaths, use a free app such as Organic Maps or OsmAnd: download the Hampi area there, then import the GPX or KMZ pins exported above.</p>
+ <p class="m"><b>App version 30</b></p><p class="m" id="tcs"></p><button class="s" id="tcclr" type="button">Clear cached map tiles</button>
+ <h3>Sectors</h3><p class="m">Import a KMZ or KML of your sector outlines or pins, for example from Google Earth or My Maps. Imported sectors show on the Map tab, appear as suggestions when you type a sector, and fill in the sector automatically after a GPS fix when you are inside one (or within 300 m of a pin).</p>
+ <div class="row"><button class="s" id="secimp" type="button">Import sector KMZ</button><button class="s" id="secclr" type="button">Clear sectors</button></div><input type="file" id="secfile" hidden accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml,application/octet-stream"><p class="m" id="secst"></p>
+ <h3>Want to improve satellite imagery?</h3><p class="m">The default satellite view is fairly coarse. Both options below are optional, use your own key, and the key stays on this phone.</p>
+ <h3 style="font-size:15px">MapTiler key <span class="m">(typically free)</span></h3><p class="m">Switches Satellite to sharper MapTiler imagery. Usually the best place to start.</p>
+ <input id="mtk" placeholder="Paste key" autocomplete="off"><button class="s" id="mtsave" type="button" style="margin-top:8px">Save key</button>
+ <h3 style="font-size:15px">Google Maps key <span class="m">(typically paid)</span></h3><p class="m">Needs the Map Tiles API enabled and billing switched on. Adds a Google satellite option on the map, online only.</p>
+ <input id="gk" placeholder="Paste key" autocomplete="off"><button class="s" id="gksave" type="button" style="margin-top:8px">Save key</button>
+ <button class="s" id="gktest" type="button" style="margin-top:8px">Test Google key</button><p class="m" id="gkst" style="white-space:pre-wrap"></p>
+</section>
+</main>
+<div id="pdfopt" hidden><div class="sheet"><b>Export PDF</b><p class="m" id="pdfs"></p><label style="margin-top:0">File name</label><input id="pdfname" autocomplete="off" style="margin-bottom:10px"><label style="margin-top:0">Region and country (under the title)</label><input id="pdfreg" autocomplete="off" placeholder="e.g. Hampi, India" style="margin-bottom:10px"><label style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><input type="checkbox" id="pdfmap" checked>Include a sector overview page (street map, approach notes, coordinates, problem list)</label><label style="display:flex;align-items:center;gap:10px;margin:0 0 10px"><input type="checkbox" id="pdfcov" checked>Include a cover page with an overview map and contents</label><button class="p" id="pdfphone" type="button">Save to phone</button><button class="p" id="pdfdrive" type="button">Upload to Google Drive</button><button class="s" id="pdfsign" type="button">Sign in to Google Drive</button><button class="s" id="pdfx" type="button">Close</button></div></div>
+<div id="pkopt" hidden><div class="sheet"><b>Choose a logged photo</b><p class="m">Tap a photo to add another problem on it.</p><div id="pkg"></div><button class="s" id="pkx" type="button">Close</button></div></div>
+<div id="ukcopt" hidden><div class="sheet"><b>UKC upload file</b><p class="m" id="ukcs"></p><label style="margin-top:0">The UKC crag is your</label><select id="ukclvl" class="w"><option value="r">Region, sectors are buttresses</option><option value="rb">Region, boulder names are buttresses</option><option value="s">Sector, one file per sector</option><option value="sb">Sector, one file per sector, boulder names are buttresses</option></select><button class="p" id="ukcphone" type="button">Save to phone</button><button class="p" id="ukcdrive" type="button">Upload to Google Drive</button><button class="s" id="ukcsign" type="button">Sign in to Google Drive</button><button class="s" id="ukcx" type="button">Close</button></div></div>
+<div id="ordopt" hidden><div class="sheet" style="max-height:85vh;overflow:auto"><b>Order problems</b><p class="m">Left to right order, used by the UKC file and the theCrag table. Pick a sector, then move problems up or down. With boulder buttresses, boulders follow the order of their first problem.</p><select id="ordsec" class="w"></select><div id="ordl"></div><button class="s" id="ordx" type="button">Done</button></div></div>
+<div id="xpopt" hidden><div class="sheet"><b>Export for theCrag or The Topo</b><p class="m" id="xps"></p><select id="xpkind" class="w"><option value="crag">theCrag: route table (CSV) and photos</option><option value="topo">The Topo: photos and text per boulder</option></select><button class="p" id="xpphone" type="button">Save to phone</button><button class="p" id="xpdrive" type="button">Upload to Google Drive</button><button class="s" id="xpsign" type="button">Sign in to Google Drive</button><button class="s" id="xpx" type="button">Close</button></div></div>
+<div id="satopt" hidden><div class="sheet"><b>Satellite view</b><div id="satmap"></div><p class="m" id="sats"></p><button class="p" id="satgo" type="button">Use this view as the photo</button><button class="s" id="satx" type="button">Cancel</button></div></div>
+<div id="upd">New version ready. Tap to reload.</div>
+<nav><button data-v="list" class="on">Topos</button><button data-v="map">Map</button><button data-v="add">Add</button><button data-v="more">More</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('boulderlog',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction('b',m),q=f(t.objectStore('b'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)})};
+const all=()=>tx('readonly',s=>s.getAll()),put=o=>tx('readwrite',s=>s.put(o)),del=id=>tx('readwrite',s=>s.delete(id));
+$('grades').innerHTML=['3','4','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','V0','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10'].map(g=>`<option value="${g}">`).join('');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>new Date(s).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const setWhen=d=>{const t=d?new Date(d):new Date();$('when').value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const PROPS=[['trav','Traverse',null],['top','Tops out',null],['high','Highball / dangerous','13'],['crimp','Crimpy','7'],['slop','Slopers','8'],['jugs','Jugs',null],['pock','Pockets',null],['reach','Reachy','4'],['sust','Sustained','5'],['tech','Technical','15'],['pow','Powerful','14'],['dyno','Dyno','11'],['loose','Loose','9'],['graun','Graunchy','12']],STEEP=[['slab','Slab'],['vert','Vertical'],['over','Overhanging'],['roof','Roof']];
+const pname=k=>(PROPS.find(p=>p[0]===k)||[])[1]||k,sname=k=>(STEEP.find(p=>p[0]===k)||[])[1]||'';
+const faOf=b=>{const s=b.fas||(b.fa?(/zach\s*cater/i.test(b.fa)?'me':'other'):'unknown'),no=s==='unknown'||b.proj;return{s,name:no?'':(b.fa||''),date:no?'':(b.fad||'')}};
+const faText=b=>{if(b.proj)return'Project (not yet climbed)';const f=faOf(b);return f.s==='unknown'?'First ascent: unknown (existing problem)':'First ascent: '+[f.name,f.date].filter(Boolean).join(', ')};
+const ukcFA=b=>{const f=faOf(b);return[f.name,f.date].filter(Boolean).join(', ')};
+const propList=b=>[sname(b.steep),...(b.props||[]).map(pname),b.sit?'Sit start':''].filter(Boolean);
+const ukcSym=b=>[...(b.props||[]).map(k=>(PROPS.find(p=>p[0]===k)||[])[2]),b.sit?'10':null].filter(Boolean).map(Number).sort((a,b)=>a-b).join(',');
+const bidOf=b=>b.bid||b.id,blOf=b=>b.blid||bidOf(b),byCreated=(a,b)=>a.created.localeCompare(b.created),ordSort=(a,b)=>(a.ord??1e9)-(b.ord??1e9)||byCreated(a,b);
+const viewsOf=b=>{const v=[];if(b.photo)v.push({b,bid:bidOf(b),photo:b.photo,strokes:b.strokes||[],mk:b.mk});(b.more||[]).forEach(m=>{if(m&&m.photo)v.push({b,bid:m.bid,photo:m.photo,strokes:m.strokes||[],mk:m.mk})});return v};
+function lblMap(A){const M=new Map(),C=new Map(),by=new Map();A.forEach(x=>{const k=blOf(x);by.set(k,[...(by.get(k)||[]),x])});by.forEach((g,k)=>{g.sort(byCreated);g.forEach((x,i)=>M.set(x.id,i+1));C.set(k,g.length)});return{M,C}}
+const othersFor=(A,M,bid,ex)=>A.flatMap(x=>x.id===ex?[]:viewsOf(x).filter(v=>v.bid===bid).map(v=>({st:v.strokes,mk:v.mk,label:M.get(x.id)})));
+function blds(PS){const BM=new Map();PS.forEach(b=>{const k=blOf(b);BM.set(k,[...(BM.get(k)||[]),b])});
+ return[...BM.values()].map(g=>{g.sort(byCreated);const bids=[],G=new Map();g.forEach((b,k)=>viewsOf(b).forEach(v=>{if(!G.has(v.bid)){G.set(v.bid,[]);bids.push(v.bid)}G.get(v.bid).push({b,k,strokes:v.strokes,mk:v.mk,photo:v.photo})}));return{g,bids,G}}).sort((a,b)=>(a.g[0].sector||'').localeCompare(b.g[0].sector||'')||byCreated(a.g[0],b.g[0]))}
+const GF=['3','4','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','8A+','8B','8B+','8C'],GVm={0:1,1:2,2:3,3:4,4:6,5:8,6:10,7:11,8:12,9:14,10:15,11:16,12:17,13:18,14:19,15:20,16:20,17:20},GB=[['≤5+','#3aa655',0,3],['6A–6B+','#e5c100',4,7],['6C–7A+','#e08a00',8,11],['7B+','#d6342a',12,99]];
+const gidx=g=>{g=(g||'').trim().toUpperCase();const v=g.match(/^V(\d+)\+?$/);if(v)return GVm[+v[1]]??null;const i=GF.indexOf(g);return i<0?null:i};
+function gband(list){const cnt=GB.map(()=>0);let u=0;list.forEach(b=>{const i=gidx(b.grade);if(i==null){u++;return}cnt[GB.findIndex(x=>i>=x[2]&&i<=x[3])]++});const seg=GB.map((x,j)=>[x[0],x[1],cnt[j]]).concat([['?','#8a8f8b',u]]).filter(x=>x[2]);
+ return '<div class="gb">'+seg.map(x=>'<span style="flex:'+x[2]+';background:'+x[1]+'"></span>').join('')+'</div><div class="m gl">'+seg.map(x=>'<i style="background:'+x[1]+'"></i>'+x[2]+' '+x[0]).join(' &nbsp; ')+'</div>'}
+function net(){$('net').textContent=navigator.onLine?'Online':'Offline';$('net').className=navigator.onLine?'':'off'}
+addEventListener('online',net);addEventListener('offline',net);net();
+
+// ---- drawing ----
+let bm=null,strokes=[],cur=null,mk={s:null,t:null},tapOpen=false,dmode='';
+const vpt=p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&isFinite(n))?[p[0],p[1]]:null,cleanMk=m=>({s:m?vpt(m.s):null,t:m?vpt(m.t):null}),noLine=b=>!viewsOf(b).some(v=>v.strokes.length),nlTxt=l=>{const n=(l||pdfSet()).filter(noLine).length;return n?' '+n+' problem'+(n==1?' has':'s have')+' no line drawn.':''};
+const LC=['#e5382b','#1f7ae0','#18a058','#e08a00','#8e44ad','#00a5b8'];
+function ln(c,w,h,st,col,lab,mk,mode){c.save();c.lineCap=c.lineJoin='round';if(mode<0)c.globalAlpha=.3;const bw=mode>0?1.5:1,hs=!!(mk&&mk.s);
+ const dot=(x,y)=>{c.beginPath();c.arc(x*w,y*h,w*.016*bw,0,7);c.fillStyle=col;c.fill();c.lineWidth=w*.005;c.strokeStyle='#fff';c.stroke();if(lab){c.fillStyle='#fff';c.font='bold '+Math.round(w*.02*bw)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(lab,x*w,y*h+1)}};
+ for(const s of st){if(!s.length)continue;const p=()=>{c.beginPath();c.moveTo(s[0][0]*w,s[0][1]*h);if(s.length<3)s.slice(1).forEach(([x,y])=>c.lineTo(x*w,y*h));else{for(let i=1;i<s.length-1;i++){const[x,y]=s[i],[nx,ny]=s[i+1];c.quadraticCurveTo(x*w,y*h,(x+nx)/2*w,(y+ny)/2*h)}const l=s[s.length-1];c.lineTo(l[0]*w,l[1]*h)}};
+  if(mode>0){c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=w*.012}
+  p();c.lineWidth=w*.017*bw;c.strokeStyle='#fff';c.stroke();c.shadowBlur=0;p();c.lineWidth=w*.009*bw;c.strokeStyle=col;c.stroke();
+  if(!hs)dot(s[0][0],s[0][1])}
+ if(hs)dot(mk.s[0],mk.s[1]);
+ if(mk&&mk.t){const x=mk.t[0]*w,y=mk.t[1]*h,r=w*.02*bw;c.beginPath();c.moveTo(x,y-r);c.lineTo(x-r,y+r*.8);c.lineTo(x+r,y+r*.8);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=w*.005;c.strokeStyle='#fff';c.stroke()}
+ c.restore()}
+function draw(cv,bmp,st,oth,lab,shw,mk){cv.width=bmp.width;cv.height=bmp.height;const c=cv.getContext('2d');c.drawImage(bmp,0,0);(oth||[]).forEach(o=>ln(c,cv.width,cv.height,o.st,'#8a8f8b',o.label,o.mk));ln(c,cv.width,cv.height,st,LC[((lab||1)-1)%6],lab&&shw?lab:0,mk)}
+function drawGroup(cv,bmp,G,tot,sel){cv.width=bmp.width;cv.height=bmp.height;const c=cv.getContext('2d');c.drawImage(bmp,0,0);tot=tot||G.length;sel=sel==null?null:sel;const ks=G.map((b,i)=>b.k??i),o=[...G.keys()];if(sel!=null)o.sort((a,b)=>(ks[a]===sel)-(ks[b]===sel));o.forEach(i=>{const b=G[i],k=ks[i];ln(c,cv.width,cv.height,b.strokes||[],LC[k%6],tot>1?k+1:0,b.mk,sel==null?0:(k===sel?1:-1))})}
+async function shrink(file){const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
+async function pick(f){if(!f)return;photo=await shrink(f);bm=await createImageBitmap(photo);strokes=[];mk={s:null,t:null};curBid=null;others=[];myLabel=viewOf?vLabel:(editing?myLabel:(curBl?blN+1:1));$('drawbox').hidden=false;$('cv').classList.remove('dr');setMode('');redraw()}
+let photo=null;
+$('cam').onclick=()=>$('fcam').click();$('gal').onclick=()=>$('fgal').click();
+$('fcam').onchange=e=>pick(e.target.files[0]);$('fgal').onchange=e=>pick(e.target.files[0]);
+const cv=$('cv'),pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+function setMode(m){dmode=m;tapOpen=false;cv.classList.toggle('dr',!!m);[['','scroll'],['free','free'],['tap','tap'],['start','start'],['top','top']].forEach(([k,id])=>{$('m-'+id).className=dmode===k?'p':'s'});$('tapend').hidden=m!=='tap'}
+[['','scroll'],['free','free'],['tap','tap'],['start','start'],['top','top']].forEach(([k,id])=>{$('m-'+id).onclick=()=>setMode(k)});$('tapend').onclick=()=>{tapOpen=false};
+cv.onpointerdown=e=>{if(!dmode)return;const q=pt(e);if(dmode==='free'){cv.setPointerCapture(e.pointerId);cur=[q];strokes.push(cur)}else if(dmode==='tap'){if(!tapOpen){strokes.push([q]);tapOpen=true}else strokes[strokes.length-1].push(q)}else if(dmode==='start')mk.s=q;else if(dmode==='top')mk.t=q;redraw()};
+cv.onpointermove=e=>{if(dmode!=='free'||!cur)return;cur.push(pt(e));redraw()};
+cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+$('undo').onclick=()=>{if(dmode==='start'&&mk.s)mk.s=null;else if(dmode==='top'&&mk.t)mk.t=null;else if(tapOpen){const t=strokes[strokes.length-1];t.pop();if(!t.length){strokes.pop();tapOpen=false}}else strokes.pop();redraw()};
+$('clr').onclick=()=>{if(!strokes.length&&!mk.s&&!mk.t)return;if(confirm('Clear the line and markers?')){strokes=[];mk={s:null,t:null};tapOpen=false;redraw()}};
+$('rot').onclick=async()=>{if(!bm)return;if(others.length){alert('Other problems share this photo, so it cannot be rotated. Rotate it before adding more problems.');return}const c=document.createElement('canvas');c.width=bm.height;c.height=bm.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(bm,0,0);
+ photo=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));bm=await createImageBitmap(photo);strokes=strokes.map(s=>s.map(([a,b])=>[1-b,a]));mk={s:mk.s&&[1-mk.s[1],mk.s[0]],t:mk.t&&[1-mk.t[1],mk.t[0]]};redraw()};
+
+// ---- GPS ----
+function gps(){const m=$('gpsmsg');if(!navigator.geolocation){m.textContent='GPS not available. Enter coordinates by hand.';return}
+ m.textContent='Getting GPS fix…';
+ navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude.toFixed(6);$('lng').value=p.coords.longitude.toFixed(6);m.textContent='GPS fix, accuracy about '+Math.round(p.coords.accuracy)+' m'+autoSec()},
+ ()=>{m.textContent='No GPS fix. Enter coordinates by hand or try again outside.'},{enableHighAccuracy:true,timeout:25000,maximumAge:20000})}
+$('regps').onclick=gps;
+let curBl=null,more=[],viewOf='',blN=0,vLabel=1,editing=null,stars=0,sit=false,others=[],myLabel=1,curBid=null,fas='me',proj=false,steep='',props=new Set(),extra=[];
+function redraw(){draw(cv,bm,strokes,others,myLabel,myLabel>1||blN>1||others.length>0,mk)}
+function uiMore(){const bx=$('morebox'),t=$('mth');t.innerHTML='';bx.hidden=!more.length;more.forEach((m,i)=>{const w=document.createElement('span');w.style.cssText='position:relative;display:inline-block';const im=document.createElement('img');im.src=URL.createObjectURL(m.photo);im.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:8px';const x=document.createElement('button');x.type='button';x.textContent='×';x.className='s';x.style.cssText='position:absolute;top:-6px;right:-6px;padding:0 7px;margin:0;border-radius:50%';x.onclick=()=>{more.splice(i,1);uiMore()};w.append(im,x);t.appendChild(w)})}
+function uiMode(){const v=!!viewOf;['pf1','pfg','pf2'].forEach(i=>$(i).hidden=v);$('viewnote').textContent=v?'Draw this problem on the new photo. Only the photo and line are added; the problem keeps its own grade, description and other details.':''}
+function drawStars(){const s=$('stars');s.innerHTML='';for(let i=1;i<=3;i++){const b=document.createElement('button');b.type='button';b.className='s star';b.textContent=i<=stars?'★':'☆';b.onclick=()=>{stars=stars===i?i-1:i;drawStars()};s.appendChild(b)}}
+function sitUI(){$('sit').classList.toggle('on',sit);$('sit').textContent=sit?'Sit start: yes':'Sit start';uiProps()}
+$('sit').onclick=()=>{sit=!sit;sitUI()};
+function chip(par,label,on,fn){const b=document.createElement('button');b.type='button';b.className='s tg'+(on?' on':'');b.textContent=label;b.onclick=fn;par.appendChild(b)}
+function uiFA(){const r=$('fas');r.innerHTML='';[['me','Mine'],['unknown','Unknown'],['other','Someone else']].forEach(([k,l])=>chip(r,l,fas===k,()=>{fas=k;const z=/zach\s*cater/i.test($('fa').value);
+ if(k==='me'){$('fa').value='Zach Cater';if(!$('fad').value)$('fad').value=''+new Date().getFullYear()}if(k==='other'&&z)$('fa').value='';if(k==='unknown'){$('fa').value='';$('fad').value=''}uiFA()}));$('faall').hidden=proj;$('fabox').hidden=fas==='unknown'}
+function uiProj(){$('proj').classList.toggle('on',proj);$('proj').textContent=proj?'Project: yes (not climbed yet)':'Project (not climbed yet)';uiFA()}
+$('proj').onclick=()=>{proj=!proj;uiProj()};
+function uiProps(){const s=$('steepbox');s.innerHTML='';STEEP.forEach(([k,l])=>chip(s,l,steep===k,()=>{steep=steep===k?'':k;uiProps()}));const p=$('propsbox');p.innerHTML='';PROPS.forEach(([k,l])=>chip(p,l,props.has(k),()=>{props.has(k)?props.delete(k):props.add(k);uiProps()}));
+ const n=(steep?1:0)+props.size+(sit?1:0);$('pcount').textContent=n+' selected'+(n>5?' (The Topo suggests five or fewer)':'')}
+function uiExtra(){const t=$('xth');t.innerHTML='';extra.forEach((bl,i)=>{const w=document.createElement('span');w.style.cssText='position:relative;display:inline-block';const im=document.createElement('img');im.src=URL.createObjectURL(bl);im.style.cssText='width:64px;height:64px;object-fit:cover;border-radius:8px';
+ const x=document.createElement('button');x.type='button';x.textContent='×';x.className='s';x.style.cssText='position:absolute;top:-6px;right:-6px;padding:0 7px;margin:0;border-radius:50%';x.onclick=()=>{extra.splice(i,1);uiExtra()};w.append(im,x);t.appendChild(w)});$('xadd').textContent=extra.length?'Add more photos ('+extra.length+' of 6)':'Add photos'}
+$('xadd').onclick=()=>$('fx').click();
+$('fx').onchange=async e=>{for(const f of [...e.target.files]){if(extra.length>=6){alert('Up to 6 extra photos.');break}extra.push(await shrink(f))}e.target.value='';uiExtra()};
+drawStars();sitUI();uiFA();uiExtra();uiProj();$('fad').value=''+new Date().getFullYear();
+function resetForm(){editing=null;['name','sector','bname','grade','desc','approach','lat','lng'].forEach(i=>$(i).value='');$('fa').value='Zach Cater';$('fad').value=''+new Date().getFullYear();$('video').value='';fas='me';proj=false;steep='';props=new Set();extra=[];uiFA();uiExtra();uiProj();$('country').value=ls.get('hcountry')||'India';$('region').value=ls.get('hregion')||'Hampi';$('when').value='';photo=bm=null;strokes=[];$('drawbox').hidden=true;cv.classList.remove('dr');setMode('');$('fcam').value=$('fgal').value='';$('cancel').hidden=true;$('save').textContent='Save boulder';curBid=null;others=[];myLabel=1;stars=0;sit=false;mk={s:null,t:null};tapOpen=false;curBl=null;more=[];viewOf='';blN=0;vLabel=1;$('viewbox').hidden=true;$('viewof').innerHTML='';uiMore();uiMode();drawStars();sitUI()}
+$('cancel').onclick=()=>{resetForm();show('list')};
+async function edit(b){editing=b;await show('add');$('name').value=b.name;$('sector').value=b.sector||'';$('bname').value=b.bname||'';{const f=faOf(b);fas=f.s;proj=!!b.proj;$('fa').value=f.name;$('fad').value=f.date;steep=b.steep||'';props=new Set(b.props||[]);extra=[...(b.extra||[])];$('video').value=b.video||'';uiFA();uiExtra();uiProj()}$('country').value=b.country??'';$('region').value=b.region??'';setWhen(b.created);$('grade').value=b.grade||'';$('desc').value=b.desc||'';$('approach').value=b.approach||'';$('lat').value=b.lat??'';$('lng').value=b.lng??'';$('gpsmsg').textContent='';photo=b.photo;strokes=b.strokes||[];curBid=b.bid||null;{const A=await all(),{M,C}=lblMap(A);mk=cleanMk(b.mk);curBl=b.blid||null;blN=C.get(blOf(b))||1;myLabel=M.get(b.id)||1;more=[...(b.more||[])];viewOf='';$('viewbox').hidden=true;others=othersFor(A,M,bidOf(b),b.id);uiMore();uiMode()}if(photo){bm=await createImageBitmap(photo);$('drawbox').hidden=false;redraw()}$('cancel').hidden=false;$('save').textContent='Save changes';stars=b.stars||0;sit=!!b.sit;drawStars();sitUI()}
+
+// ---- save ----
+$('save').onclick=async()=>{
+ if(viewOf){if(!photo||!strokes.length){alert('Add the photo and draw the line for this view first.');return}
+  const t=(await all()).find(x=>x.id===viewOf);if(!t){alert('That problem no longer exists.');return}
+  t.more=[...(t.more||[]),{bid:curBid||('v'+Date.now()),photo,strokes,mk:cleanMk(mk)}];await put(t);const tid=t.id;resetForm();detail(tid);return}
+ const name=$('name').value.trim();if(!name){alert('Add a problem name first.');return}const vid=$('video').value.trim();if(vid&&!/^https?:\/\//i.test(vid)){alert('The video link must start with http:// or https://');return}
+ if(!strokes.length&&!more.some(m=>m.strokes&&m.strokes.length)&&!confirm((photo?'No line is drawn on the photo':'There is no photo or line')+' for this problem. Save anyway?'))return;
+ const lat=parseFloat($('lat').value),lng=parseFloat($('lng').value);
+ const sv={...(editing||{}),id:editing?editing.id:Date.now()+'',sector:$('sector').value.trim(),bname:$('bname').value.trim(),fa:fas==='unknown'||proj?'':$('fa').value.trim(),fad:fas==='unknown'||proj?'':$('fad').value.trim(),fas:proj?'unknown':fas,proj,steep,props:[...props],extra,video:vid,stars,sit,bid:curBid,blid:curBl||undefined,mk:cleanMk(mk),more:[...more],country:$('country').value.trim(),region:$('region').value.trim(),name,grade:$('grade').value.trim(),desc:$('desc').value.trim(),approach:$('approach').value.trim(),photo,strokes,lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng,created:new Date($('when').value||Date.now()).toISOString()};await put(sv);ls.set('hcountry',$('country').value.trim());ls.set('hregion',$('region').value.trim());const sid=sv.id,hp=!!photo&&!editing;resetForm();if(hp)detail(sid);else show('list')};
+
+// ---- views ----
+const T={list:'Boulders',map:'Map',add:'New boulder',detail:'Boulder',more:'More'};let map,layer;
+async function show(v){if(v!=='map'&&locW!=null)stopLoc();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='detail'?'list':v)));$('ttl').textContent='Topo Creator';
+ if(v==='list')await renderList();if(v==='map')await renderMap();if(v==='more')await renderMore();if(v==='add'&&!editing){if(!$('when').value)setWhen();if(!$('lat').value)gps()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='add'&&editing)resetForm();show(b.dataset.v)});
+async function thumb(cv,b){const m=await createImageBitmap(b.photo);const k=184/Math.min(m.width,m.height);const t=document.createElement('canvas');draw(t,m,b.strokes,null,0,false,b.mk);cv.width=cv.height=184;cv.getContext('2d').drawImage(t,(t.width-184/k)/2,(t.height-184/k)/2,184/k,184/k,0,0,184,184)}
+let shown=[],sel=new Set();
+const secCmp=(a,b)=>(!a-!b)||a.localeCompare(b);
+async function renderList(){const A=(await all()).sort((a,b)=>b.created.localeCompare(a.created)),fg=$('fg'),fs=$('fs'),pg=fg.value,ps=fs.value,
+ gs=[...new Set(A.map(b=>b.grade).filter(Boolean))].sort(),ss=[...new Set(A.map(b=>b.sector).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ fg.innerHTML='<option value="">All grades</option>'+gs.map(g=>`<option>${esc(g)}</option>`).join('');fg.value=gs.includes(pg)?pg:'';
+ fs.innerHTML='<option value="">All sectors</option>'+ss.map(g=>`<option>${esc(g)}</option>`).join('');fs.value=ss.includes(ps)?ps:'';
+ const gc=lblMap(A).C;sel=new Set([...sel].filter(id=>A.some(b=>b.id===id)));shown=A.filter(b=>(!fg.value||b.grade===fg.value)&&(!fs.value||b.sector===fs.value)).sort((a,b)=>secCmp(a.sector||'',b.sector||''));upd();const el=$('items');{const by=new Map();shown.forEach(b=>{const k=b.sector||'';by.set(k,[...(by.get(k)||[]),b])});$('gbt').hidden=!shown.length;$('gband').innerHTML=[...by].sort((a,b)=>secCmp(a[0],b[0])).map(([k,v])=>'<div class="gbr"><b>'+esc(k||'No sector')+'</b> <span class="m">'+v.length+'</span>'+gband(v)+'</div>').join('')}
+ if(!shown.length){el.innerHTML='<p class="empty">'+(A.length?'No boulders match these filters.':'No boulders logged yet.<br>Tap Add to log your first.')+'</p>';return}
+ el.innerHTML='';for(const b of shown){const d=document.createElement('div');d.className='item';
+  d.innerHTML=(b.photo?'<canvas></canvas>':'<div class="ph"></div>')+`<div class="t"><b>${esc(b.name)}</b><div class="sec">${esc(b.sector)||'No sector'}${b.bname?' &gt; '+esc(b.bname):''}</div><span class="g">${esc(b.grade)||'?'}</span><span class="st">${'★'.repeat(b.stars||0)}</span>${b.proj?'<span class="m">Project </span>':''}${noLine(b)?'<span class="m" style="color:var(--red)">No line drawn </span>':''}${propList(b).length?'<span class="m">'+propList(b).map(esc).join(', ')+' </span>':''}${gc.get(blOf(b))>1?'<span class="m">'+gc.get(blOf(b))+' problems on this boulder</span>':''}<br><span class="m">${b.lat!=null?b.lat.toFixed(4)+', '+b.lng.toFixed(4):'No coordinates'}</span></div>`;
+  const x=document.createElement('button');x.className='x';x.textContent='Delete';x.onclick=async e=>{e.stopPropagation();if(confirm('Delete "'+b.name+'"? This cannot be undone.')){await del(b.id);renderList()}};d.appendChild(x);
+  const ck=document.createElement('label');ck.className='ck';ck.onclick=e=>e.stopPropagation();ck.innerHTML='<input type="checkbox">';const cb=ck.firstChild;cb.checked=sel.has(b.id);cb.onchange=()=>{cb.checked?sel.add(b.id):sel.delete(b.id);upd()};d.insertBefore(ck,d.firstChild);
+  d.onclick=()=>detail(b.id);el.appendChild(d);if(b.photo)thumb(d.querySelector('canvas'),b)}}
+$('fg').onchange=renderList;$('fs').onchange=renderList;
+function upd(){const n=shown.filter(b=>sel.has(b.id)).length;$('selall').checked=shown.length>0&&n===shown.length;$('pdf').textContent=n?`Export PDF (${n})`:'Export PDF'}
+$('selall').onchange=()=>{shown.forEach(b=>$('selall').checked?sel.add(b.id):sel.delete(b.id));renderList()};
+const pdfSet=()=>{const s=shown.filter(b=>sel.has(b.id));return s.length?s:shown};
+const mx=(g,z)=>(g+180)/360*2**z*256,my=(a,z)=>{const r=a*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z*256};
+function spread(P,W,H){P.forEach(q=>{q.x=q.X;q.y=q.Y});
+ for(let it=0;it<300;it++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=47)continue;if(d<.5){dx=Math.cos(i+j*2.4);dy=Math.sin(i+j*2.4);d=1}else{dx/=d;dy/=d}const s=(48-Math.hypot(b.x-a.x,b.y-a.y))/2;a.x-=dx*s;a.y-=dy*s;b.x+=dx*s;b.y+=dy*s;moved=true}
+  P.forEach(q=>{q.x=Math.max(26,Math.min(W-26,q.x));q.y=Math.max(26,Math.min(H-64,q.y))});if(!moved)break}
+ return P}
+async function coverMap(pins,H0,o){o=o||{};const W=1100,H=H0||1000,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const la=pins.map(p=>p.lat),lo=pins.map(p=>p.lng),la0=Math.min(...la),la1=Math.max(...la),lo0=Math.min(...lo),lo1=Math.max(...lo);
+ let z=o.zmax||17;for(;z>2;z--){if(mx(lo1,z)-mx(lo0,z)<=W*.8&&my(la0,z)-my(la1,z)<=H*.8)break}
+ const n=2**z,tlx=(mx(lo0,z)+mx(lo1,z))/2-W/2,tly=(my(la0,z)+my(la1,z))/2-H/2;x.fillStyle='#e9ece6';x.fillRect(0,0,W,H);
+ const jobs=[];for(let tx=Math.floor(tlx/256);tx<=Math.floor((tlx+W)/256);tx++)for(let ty=Math.floor(tly/256);ty<=Math.floor((tly+H)/256);ty++)if(ty>=0&&ty<n)jobs.push([tx,ty]);
+ let ok=0;for(let i=0;i<jobs.length;i+=6)await Promise.all(jobs.slice(i,i+6).map(async([tx,ty])=>{try{const r=await fetch((o.url||OSM).replace('{z}',z).replace('{x}',((tx%n)+n)%n).replace('{y}',ty),{mode:'cors'});if(!r.ok)return;x.drawImage(await createImageBitmap(await r.blob()),tx*256-tlx,ty*256-tly);ok++}catch(_){}}));
+ let rd=false;
+ if(o.roads){try{const n2=n*256,il=X=>X/n2*360-180,ia=Y=>Math.atan(Math.sinh(Math.PI*(1-2*Y/n2)))*180/Math.PI,bb=[ia(tly+H),il(tlx),ia(tly),il(tlx+W)].map(v=>v.toFixed(5)).join(','),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+  const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json][timeout:12];way["highway"]('+bb+');out geom;'),{signal:ac.signal});clearTimeout(tm);
+  if(r.ok){const ws=(await r.json()).elements||[],mj=new Set(['motorway','trunk','primary','secondary','tertiary','unclassified','residential','service','living_street','road','motorway_link','trunk_link','primary_link','secondary_link','tertiary_link']);
+   const path=e=>{x.beginPath();e.geometry.forEach((p,i)=>{const px=mx(p.lon,z)-tlx,py=my(p.lat,z)-tly;i?x.lineTo(px,py):x.moveTo(px,py)})};x.lineCap=x.lineJoin='round';
+   for(const e of ws){if(!e.geometry||mj.has((e.tags||{}).highway))continue;path(e);x.setLineDash([]);x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.45)';x.stroke();x.setLineDash([9,7]);x.lineWidth=3;x.strokeStyle='#ffffff';x.stroke()}
+   x.setLineDash([]);for(const e of ws){if(!e.geometry||!mj.has((e.tags||{}).highway))continue;path(e);x.lineWidth=11;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.lineWidth=7;x.strokeStyle='#fff3b0';x.stroke()}
+   rd=ws.length>0}}catch(_){}}
+ const mpp=40075016.686*Math.cos((la0+la1)/2*Math.PI/180)/(256*n),len=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000].filter(v=>v/mpp<=W/4).pop()||10,bw=len/mpp;
+ x.fillStyle='#fffc';x.fillRect(16,H-58,bw+24,42);x.fillStyle='#000';x.fillRect(28,H-30,bw,4);x.font='22px sans-serif';x.textAlign='left';x.fillText(len>=1000?len/1000+' km':len+' m',28,H-38);
+ x.font='18px sans-serif';const at=(o.attr||'© OpenStreetMap contributors')+(rd?' · Roads © OpenStreetMap contributors':''),aw=x.measureText(at).width+20;x.fillStyle='#fffc';x.fillRect(W-aw,H-34,aw,34);x.fillStyle='#000';x.textAlign='right';x.fillText(at,W-10,H-11);x.fillStyle='#fffc';x.fillRect(W-62,16,46,70);x.fillStyle='#000';x.beginPath();x.moveTo(W-39,24);x.lineTo(W-51,60);x.lineTo(W-27,60);x.fill();x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('N',W-39,78);
+ const P=spread(pins.map(p=>({p,X:mx(p.lng,z)-tlx,Y:my(p.lat,z)-tly})),W,H);
+ for(const q of P)if(Math.hypot(q.x-q.X,q.y-q.Y)>8){x.beginPath();x.moveTo(q.X,q.Y);x.lineTo(q.x,q.y);x.lineWidth=3;x.strokeStyle='#222';x.stroke();x.beginPath();x.arc(q.X,q.Y,5,0,7);x.fillStyle='#222';x.fill()}
+ if(o.lab){const used=P.map(q=>[q.x-24,q.y-24,48,48]),hit=r=>used.some(u=>r[0]<u[0]+u[2]&&u[0]<r[0]+r[2]&&r[1]<u[1]+u[3]&&u[1]<r[1]+r[3]);
+  x.font='bold 22px sans-serif';x.textAlign='left';x.textBaseline='middle';
+  for(const q of P){if(!q.p.t)continue;const t=q.p.t.length>18?q.p.t.slice(0,17)+'…':q.p.t,w=x.measureText(t).width+12;
+   const r=[[q.x+27,q.y-15],[q.x-27-w,q.y-15],[q.x-w/2,q.y-57],[q.x-w/2,q.y+27]].map(([a,b])=>[a,b,w,30]).find(r=>r[0]>=4&&r[0]+w<=W-4&&r[1]>=4&&r[1]+30<=H-60&&!hit(r));
+   if(!r)continue;used.push(r);x.fillStyle='#fbe28a';x.fillRect(...r);x.strokeStyle='#b8941f';x.lineWidth=2;x.strokeRect(...r);x.fillStyle='#000';x.fillText(t,r[0]+6,r[1]+16)}}
+ for(const q of P){x.beginPath();x.arc(q.x,q.y,22,0,7);x.fillStyle='#e5382b';x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.p.n,q.x,q.y+1)}
+ return{img:c.toDataURL('image/jpeg',.85),ok,W,H,rd,tot:jobs.length}}
+async function makePdf(){
+ if(!window.jspdf){alert('PDF tool not loaded. Open the app once with a connection.');return}
+ const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),M=new Map(),PS=pdfSet(),cr=()=>{doc.setFont('helvetica','normal').setFontSize(9).setTextColor(110);doc.text('Copyright © Zachary Cater',15,288)};
+ let hs='',hb='';const star=(cx,cy)=>{const p=[];for(let i=0;i<10;i++){const a=(-90+36*i)*Math.PI/180,r=i%2?.8:1.9;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}const v=[];for(let i=1;i<10;i++)v.push([p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]]);doc.setFillColor(30);doc.lines(v,p[0][0],p[0][1],[1,1],'F',true)},rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),
+ H=()=>{doc.setFillColor(70,74,72);doc.rect(0,0,210,8,'F');doc.setFont('helvetica','italic').setFontSize(9).setTextColor(255);doc.text(String(doc.getNumberOfPages()),8,5.4);doc.setFont('helvetica','bold').setFontSize(10);doc.text(hs,20,5.6);if(hb){doc.setFont('helvetica','normal');doc.text(hb,202,5.6,{align:'right'})}doc.setTextColor(0)},
+ addP=()=>{doc.addPage();H()},
+ gsp=(list,xr,y)=>{const cnt=GB.map(()=>0);let u=0;list.forEach(b=>{const i=gidx(b.grade);if(i==null)u++;else cnt[GB.findIndex(z=>i>=z[2]&&i<=z[3])]++});const seg=GB.map((z,j)=>[z[1],cnt[j]]).concat([['#8a8f8b',u]]).filter(z=>z[1]);let x=xr;for(let j=seg.length-1;j>=0;j--){x-=11;doc.setFillColor(...rgb(seg[j][0]));doc.rect(x,y-4.2,10,6,'F');doc.setFont('helvetica','bold').setFontSize(9).setTextColor(seg[j][0]==='#e5c100'?0:255);doc.text(String(seg[j][1]),x+5,y,{align:'center'})}doc.setTextColor(0);doc.text('Grade Spread',x-2,y,{align:'right'})};
+ const BL=blds(PS),L=BL.map(x=>x.g),cc=g=>g.find(b=>b.lat!=null),SEC=[];BL.forEach((x,i)=>{const nm=x.g[0].sector||'';let S=SEC.find(z=>z.nm===nm);if(!S){S={nm,idx:[]};SEC.push(S)}S.idx.push(i)});
+ const region=$('pdfreg').value.trim();ls.set('region',region);let first=true,mark=false,covY=0;const cov=$('pdfcov').checked,secPage=[],np=()=>{if(first){first=false;H()}else addP();if(mark){secPage.push(doc.getNumberOfPages());mark=false}};
+ if(cov){first=false;doc.setFont('helvetica','bold').setFontSize(28).setTextColor(0);const tt=doc.splitTextToSize(region||'Boulder Problems',180).slice(0,2);doc.text(tt,15,24);
+  const ty0=24+(tt.length-1)*11,gl0=PS.filter(b=>gidx(b.grade)!=null).sort((a,b)=>gidx(a.grade)-gidx(b.grade)),rg0=gl0.length?(gl0[0].grade===gl0[gl0.length-1].grade?gl0[0].grade:gl0[0].grade+' to '+gl0[gl0.length-1].grade):'';
+  doc.setFont('helvetica','normal').setFontSize(11).setTextColor(90);doc.text('Sectors: '+SEC.length+'   Boulders: '+L.length+'   Problems: '+PS.length+(rg0?'   Grades: '+rg0:''),15,ty0+8);gsp(PS,195,ty0+8);
+  const spins=SEC.map((S,si)=>{const ps=S.idx.map(i=>cc(L[i])).filter(Boolean);return ps.length&&{n:si+1,lat:ps.reduce((q,p)=>q+p.lat,0)/ps.length,lng:ps.reduce((q,p)=>q+p.lng,0)/ps.length,t:S.nm||'No sector'}}).filter(Boolean);
+  let y=ty0+14;if(spins.length){const m=await coverMap(spins,640,{lab:spins.length<=14}),h=180*m.H/m.W;doc.addImage(m.img,'JPEG',15,y,180,h);y+=h+3;doc.setFont('helvetica','normal').setFontSize(8).setTextColor(110);doc.text('Overview of sectors (street map). Numbers match the contents below.'+(m.ok?'':' Base map unavailable offline, so pins are plotted by coordinates only.'),15,y+2);y+=9}
+  covY=y;cr()}
+ for(const S of SEC){hs='Sector: '+(S.nm||'Not set');hb='';mark=true;const NS=S.idx.length,PSs=S.idx.flatMap(i=>L[i]),notes=[...new Set(PSs.map(b=>(b.approach||'').trim()).filter(Boolean))],wm=$('pdfmap').checked;
+  if(wm||notes.length){np();doc.setFont('helvetica','bold').setFontSize(20).setTextColor(0);const tl=doc.splitTextToSize('Sector: '+(S.nm||'Not set'),180).slice(0,2);doc.text(tl,15,20);
+   const ty=20+(tl.length-1)*8;if(region){doc.setFont('helvetica','normal').setFontSize(13).setTextColor(60);doc.text(region,15,ty+7)}
+   doc.setFont('helvetica','normal').setFontSize(10).setTextColor(90);const gl=PSs.filter(b=>gidx(b.grade)!=null).sort((a,b)=>gidx(a.grade)-gidx(b.grade)),rg=gl.length?(gl[0].grade===gl[gl.length-1].grade?gl[0].grade:gl[0].grade+' to '+gl[gl.length-1].grade):'';doc.text('Boulders: '+NS+'   Problems: '+PSs.length+(rg?'   Grades: '+rg:''),15,ty+13);gsp(PSs,195,ty+13);let y=ty+19;
+   const pins=S.idx.map((i,q)=>{const c=cc(L[i]);return c&&{n:q+1,lat:c.lat,lng:c.lng,t:(L[i].find(b=>b.bname)||{}).bname||(L[i].length===1?L[i][0].name:'Boulder '+(q+1))}}).filter(Boolean),pc=pins.length?[pins.reduce((a,p)=>a+p.lat,0)/pins.length,pins.reduce((a,p)=>a+p.lng,0)/pins.length]:null;
+   if(wm&&pins.length){const m=await coverMap(pins,700,{lab:pins.length<=14});
+    const h=180*m.H/m.W;doc.addImage(m.img,'JPEG',15,y,180,h);y+=h+3;doc.setFont('helvetica','normal').setFontSize(8).setTextColor(110);doc.text('Sector overview (street map). Numbers match the boulders listed below.'+(m.ok?'':' Base map unavailable offline, so pins are plotted by coordinates only.'),15,y+2);y+=9}
+   if(notes.length){doc.setFont('helvetica','normal').setFontSize(10);const nl=doc.splitTextToSize(notes.join('\n\n'),172),hh=nl.length*4.6+11;
+    if(y+hh<=282){doc.setFillColor(238,240,236);doc.rect(15,y-4,180,hh,'F');doc.setFont('helvetica','bold').setFontSize(11).setTextColor(0);doc.text('Approach notes',18,y+1);doc.setFont('helvetica','normal').setFontSize(10);doc.text(nl,18,y+6.5);y+=hh+3}
+    else{doc.setFont('helvetica','bold').setFontSize(11).setTextColor(0);doc.text('Approach notes',15,y);y+=5;doc.setFont('helvetica','normal').setFontSize(10);for(const t of nl){if(y>276){cr();addP();y=20}doc.text(t,15,y);y+=4.6}y+=3}}
+   if(pc){if(y>272){cr();addP();y=20}doc.setFillColor(36,70,140);doc.rect(15,y-4.5,78,8,'F');doc.setFont('helvetica','bold').setFontSize(9).setTextColor(255);doc.text('GPS',18,y+.8);doc.setFont('helvetica','bolditalic');doc.text(pc[0].toFixed(6)+'   '+pc[1].toFixed(6),30,y+.8);doc.setFont('helvetica','normal').setFontSize(8).setTextColor(110);doc.text('Centre of the sector',97,y+.8);doc.setTextColor(0);y+=10}
+   if(wm){const items=[];S.idx.forEach((i,q)=>{const g=L[i],bn=(g.find(b=>b.bname)||{}).bname;items.push({h:(q+1)+'. '+(bn||(g.length===1?g[0].name:'Unnamed boulder')),hh:5.8});g.forEach(b=>items.push({b,hh:4.7}))});
+    const bc=b=>{const i=gidx(b.grade);return i==null?'#8a8f8b':GB[GB.findIndex(z=>i>=z[2]&&i<=z[3])][1]};
+    if(y>250){cr();addP();y=20}doc.setFont('helvetica','bold').setFontSize(13).setTextColor(0);doc.text('Boulder Problems',15,y);y+=4;
+    let yt=y,capH=282-yt;if(capH<20){cr();addP();yt=20;capH=262}
+    const tot=items.reduce((q2,t)=>q2+t.hh,0);let lim=Math.min(capH,Math.ceil(tot/3)+8),col=0,cy=0,colH=[0,0,0];
+    items.forEach(t=>{const need=t.hh+(t.h?4.7:0);if(cy+need>lim&&cy>0){col++;cy=0;if(col>2){cr();addP();yt=20;capH=262;lim=capH;col=0;cy=0;colH=[0,0,0]}}
+     const x=15+col*61,yy=yt+cy;
+     if(t.h){doc.setFont('helvetica','bold').setFontSize(9.5).setTextColor(0);doc.text(doc.splitTextToSize(t.h,58)[0],x,yy+4);doc.setDrawColor(150);doc.setLineWidth(.2);doc.line(x,yy+5,x+58,yy+5)}
+     else{const b=t.b,c0=bc(b);doc.setFillColor(...rgb(c0));doc.rect(x,yy,58,4.4,'F');doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(c0==='#d6342a'?255:0);doc.text(doc.splitTextToSize(String(b.name),44)[0],x+1.5,yy+3.2);doc.setFont('helvetica','bold');doc.text(b.grade||'?',x+56.5,yy+3.2,{align:'right'})}
+     cy+=t.hh;colH[col]=cy});
+    y=yt+Math.max(...colH)+4;doc.setTextColor(0)}
+   cr()}
+  for(let q=0;q<NS;q++){const i=S.idx[q],g=L[i],bn=(g.find(b=>b.bname)||{}).bname,one=g.length===1&&!bn,f=g[0],c=cc(g);hb=bn||(one?f.name:'Unnamed boulder');np();
+  if(c){doc.setFont('helvetica','normal').setFontSize(10).setTextColor(90);doc.text('Coordinates: '+c.lat.toFixed(6)+', '+c.lng.toFixed(6),15,12)}
+  doc.setFont('helvetica','bold').setFontSize(20).setTextColor(0);doc.text((q+1)+'. '+(bn||(one?f.name:'Unnamed boulder')),15,22,{maxWidth:150});if(one)doc.text(f.grade||'',195,22,{align:'right'});
+  doc.setFont('helvetica','normal').setFontSize(11);doc.text('Sector: '+(f.sector||'Not set')+(one?'':'   '+g.length+' problem'+(g.length==1?'':'s')),15,30);
+  if(one){doc.text(faText(f)+'   Logged: '+fmt(f.created),15,36);doc.text((f.stars||0)+' of 3 stars',195,30,{align:'right'});const pl=propList(f);if(pl.length)doc.text(pl.join(', '),15,42);if(f.video)doc.text('Beta video: '+f.video,15,47)}
+  let y=one?(f.video?52:46):43;const X=BL[i],G0=X.bids.length?X.G.get(X.bids[0]):null,pb=G0&&G0[0];
+  if(pb){const c2=document.createElement('canvas');drawGroup(c2,await createImageBitmap(pb.photo),G0,g.length);const k=Math.min(180/c2.width,(one?170:120)/c2.height),w=c2.width*k,h=c2.height*k;doc.addImage(c2.toDataURL('image/jpeg',.85),'JPEG',(210-w)/2,y,w,h);y+=h+8}
+  if(one){const dl=doc.splitTextToSize(f.desc||'',180).slice(0,18);doc.text(dl,15,y);y+=dl.length*5+4}
+  else g.forEach((b,j)=>{if(y>262){cr();addP();y=20}
+   doc.setFillColor(...rgb(LC[j%6]));doc.circle(18,y-1.2,2.7,'F');doc.setFont('helvetica','bold').setFontSize(9).setTextColor(255);doc.text(String(j+1),18,y+.1,{align:'center'});
+   doc.setFontSize(11).setTextColor(0);doc.text(b.name,23,y);const nw=doc.getTextWidth(b.name),gr=b.grade||'',ns=b.stars||0,sw=ns*4.4;
+   doc.setFont('helvetica','bolditalic').setFontSize(11).setTextColor(40,70,160);doc.text(gr,195,y,{align:'right'});const gw=doc.getTextWidth(gr);
+   for(let k=0;k<ns;k++)star(195-gw-3-sw+2.2+k*4.4,y-1.4);
+   const sx=195-gw-3-(ns?sw+1:0)-2,ex=23+nw+2;if(sx>ex+4){doc.setDrawColor(120);doc.setLineWidth(.35);doc.setLineDashPattern([.2,1.1],0);doc.line(ex,y,sx,y);doc.setLineDashPattern([],0)}
+   y+=4.8;doc.setFont('helvetica','normal').setFontSize(9.5).setTextColor(0);const fa=faOf(b),t=doc.splitTextToSize([propList(b).join(', '),b.desc||''].filter(Boolean).join('. '),172).slice(0,4);if(t.length&&t[0]){doc.text(t,23,y);y+=t.length*4.2}
+   const ft=[fa.name?'[FA: '+fa.name+(fa.date?' '+fa.date:'')+']':'',b.video?'Video: '+b.video:''].filter(Boolean).join('   ');if(ft){doc.setFont('helvetica','italic').setFontSize(8).setTextColor(100);doc.text(doc.splitTextToSize(ft,172)[0],23,y);y+=3.8}y+=3.5;doc.setTextColor(0)});
+  const xs=g.flatMap((b,j)=>(b.extra||[]).map(bl=>({bl,lab:one?'':(j+1)+'. '+b.name})));
+  if(xs.length){if(y>236){cr();addP();y=20}doc.setFont('helvetica','bold').setFontSize(10).setTextColor(0);doc.text('Extra photos',15,y);let ry=y+5;
+   for(let k=0;k<xs.length;k++){const col=k%3;if(col===0&&k>0){ry+=48;if(ry>236){cr();addP();ry=20}}
+    const m=await createImageBitmap(xs[k].bl),sc=Math.min(1,800/Math.max(m.width,m.height)),c3=document.createElement('canvas');c3.width=Math.round(m.width*sc);c3.height=Math.round(m.height*sc);c3.getContext('2d').drawImage(m,0,0,c3.width,c3.height);
+    const kk=Math.min(56/c3.width,42/c3.height),w=c3.width*kk,hh=c3.height*kk,x0=15+col*62;doc.addImage(c3.toDataURL('image/jpeg',.8),'JPEG',x0,ry,w,hh);
+    if(xs[k].lab){doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90);doc.text(doc.splitTextToSize(xs[k].lab,56)[0],x0,ry+hh+3.5)}}}
+  doc.setFont('helvetica','normal').setFontSize(9).setTextColor(110);doc.text('Copyright © Zachary Cater',15,288);doc.text((q+1)+' / '+NS,195,288,{align:'right'});
+  for(let p=1;p<X.bids.length;p++){const Gp=X.G.get(X.bids[p]);addP();doc.setFont('helvetica','bold').setFontSize(16).setTextColor(0);doc.text((q+1)+'. '+(bn||(one?f.name:'Unnamed boulder'))+'  (photo '+(p+1)+' of '+X.bids.length+')',15,22,{maxWidth:180});doc.setFont('helvetica','normal').setFontSize(10).setTextColor(90);doc.text('Sector: '+(f.sector||'Not set'),15,28.5);
+   const c4=document.createElement('canvas');drawGroup(c4,await createImageBitmap(Gp[0].photo),Gp,g.length);const k4=Math.min(180/c4.width,200/c4.height),w4=c4.width*k4,h4=c4.height*k4;doc.addImage(c4.toDataURL('image/jpeg',.85),'JPEG',(210-w4)/2,34,w4,h4);
+   let yy=34+h4+8;doc.setFont('helvetica','normal').setFontSize(11).setTextColor(0);if(g.length>1)Gp.forEach(it=>{if(yy>272)return;doc.text((it.k+1)+'. '+it.b.name+'   '+(it.b.grade||''),15,yy);yy+=6});
+   doc.setFontSize(9).setTextColor(110);doc.text('Copyright © Zachary Cater',15,288);doc.text((q+1)+' / '+NS,195,288,{align:'right'})}}
+}
+if(cov){doc.setPage(1);let y=covY+2;doc.setFont('helvetica','bold').setFontSize(13).setTextColor(0);doc.text('Contents',15,y);y+=6;const per=Math.max(1,Math.floor((284-y)/5.2));
+ SEC.forEach((S,si)=>{if(si>=per*2)return;const col=Math.floor(si/per),yy=y+(si%per)*5.2,x0=15+col*95,x1=x0+88,pg=String(secPage[si]||''),lab=doc.setFont('helvetica','normal').setFontSize(10).splitTextToSize((si+1)+'. '+(S.nm||'No sector'),62)[0];
+  doc.setFont('helvetica','normal').setFontSize(10).setTextColor(0);doc.text(lab,x0,yy);doc.setFont('helvetica','bold');doc.text(pg,x1,yy,{align:'right'});const w1=doc.getTextWidth(lab),w2=doc.getTextWidth(pg);
+  if(x1-w2-3>x0+w1+3){doc.setDrawColor(130);doc.setLineWidth(.3);doc.setLineDashPattern([.2,1.1],0);doc.line(x0+w1+2,yy,x1-w2-2,yy);doc.setLineDashPattern([],0)}});
+ if(SEC.length>per*2){doc.setFont('helvetica','italic').setFontSize(8).setTextColor(110);doc.text('+ '+(SEC.length-per*2)+' more sectors not listed',195,288,{align:'right'})}}
+ return doc.output('blob')}
+const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png',SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';const MT='https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=';let osm,sat,isSat=false;function setSat(){const k=ls.get('mtkey');sat.setUrl(k?MT+k:SAT);sat.options.maxNativeZoom=k?19:17}
+async function renderMap(){if(!map){map=L.map('map').setView([15.335,76.46],13);
+  osm=L.tileLayer(OSM,{maxZoom:19,crossOrigin:true,attribution:'© OpenStreetMap contributors'}).addTo(map);sat=L.tileLayer(SAT,{maxZoom:19,maxNativeZoom:17,crossOrigin:true,attribution:'Imagery © Esri / MapTiler'});setSat();layer=L.layerGroup().addTo(map);map.on('moveend',gattr);map.on('dragstart',()=>{locFollow=false})}
+ setTimeout(()=>map.invalidateSize(),50);layer.clearLayers();const pts=[];
+ for(const s of impSecs()){if(s.poly)L.polygon(s.poly,{color:'#e08a00',weight:2,fillOpacity:.08,interactive:false}).addTo(layer);L.circleMarker([s.lat,s.lng],{radius:5,color:'#e08a00',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).bindTooltip(s.name,{permanent:true,direction:'right',className:'sectip'}).addTo(layer)}
+ for(const b of await all()){if(b.lat==null)continue;pts.push([b.lat,b.lng]);
+  const m=L.circleMarker([b.lat,b.lng],{radius:10,color:'#fff',weight:2,fillColor:'#e5382b',fillOpacity:1}).addTo(layer);
+  const p=document.createElement('div');p.innerHTML=`<b>${esc(b.name)}</b> ${esc(b.grade)}<br>`;const a=document.createElement('a');a.href='#';a.textContent='Open topo';a.onclick=e=>{e.preventDefault();detail(b.id)};p.appendChild(a);m.bindPopup(p)}
+ {const fb=pts.length?pts:impSecs().map(s=>[s.lat,s.lng]);if(fb.length)map.fitBounds(fb,{padding:[40,40],maxZoom:17})}}
+let li=0,gl=null;
+const gKey=()=>(ls.get('gkey')||'').trim();
+async function gExplain(r){let j=null;try{j=await r.json()}catch(_){}const e=(j&&j.error)||{},det=(e.details||[]).find(d=>d.reason)||{},why=det.reason||e.status||'',
+ hints={SERVICE_DISABLED:'The Map Tiles API is not enabled in the key\'s Google Cloud project.',API_KEY_SERVICE_BLOCKED:'The key\'s API restrictions do not include Map Tiles API.',API_KEY_HTTP_REFERRER_BLOCKED:'The key\'s website restriction does not match this app. Use exactly https://YOURNAME.github.io/* with no repo path.',BILLING_DISABLED:'Billing is not enabled for the key\'s project.',API_KEY_INVALID:'Google does not recognise this key. Copy it again from the Credentials page.',API_KEY_IP_ADDRESS_BLOCKED:'The key is restricted to IP addresses. Use a website restriction instead.'};
+ return 'Google refused the request ('+r.status+(why?', '+why:'')+').'+(hints[why]?'\n\n'+hints[why]:'')+(e.message?'\n\nGoogle says: '+e.message:'')+'\n\nAlso check that the billing address on the project is not in the EEA, where 2D satellite tiles are not available.'}
+async function gSession(k){let r;try{r=await fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'satellite',language:'en-GB',region:'IN'})})}catch(_){throw new Error('Google could not be reached. You may be offline, or the browser blocked the request.')}
+ if(!r.ok)throw new Error(await gExplain(r));return r.json()}
+async function gLayer(){const k=gKey();if(!k)throw new Error('Google key missing. Paste it in More and tap Save key.');if(gl&&gl.k===k)return gl;const s=await gSession(k);
+ gl={s:s.session,k,errs:0,layer:L.tileLayer('https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session='+s.session+'&key='+encodeURIComponent(k),{maxZoom:20})};
+ gl.layer.on('tileerror',()=>{gl.errs++;if(gl.errs===6)alert('Google is refusing map tiles. Open More and tap Test Google key to see why. Tap the layer button to switch back to another map.')});return gl}
+$('gktest').onclick=async()=>{const m=$('gkst'),k=gKey();if(!k){m.textContent='Paste and save your key first.';return}m.textContent='Testing…';
+ try{const s=await gSession(k);m.textContent='Session created. Testing a map tile…';const u='https://tile.googleapis.com/v1/2dtiles/2/1/1?session='+s.session+'&key='+encodeURIComponent(k);let ok=false,why='';
+  try{const r=await fetch(u);ok=r.ok;if(!r.ok)why=await gExplain(r)}catch(_){ok=await new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=u})}
+  m.textContent=ok?'Your Google key works: a session was created and a map tile loaded.':'A session was created but the tile was refused.\n\n'+(why||'Check the key restrictions and billing.')}catch(e){m.textContent=e.message}};
+async function gattr(){const el=$('gattr');if(li!==2||!gl){el.hidden=true;return}el.hidden=false;try{const b=map.getBounds(),r=await fetch(`https://tile.googleapis.com/tile/v1/viewport?session=${gl.s}&key=${gl.k}&zoom=${map.getZoom()}&north=${b.getNorth()}&south=${b.getSouth()}&east=${b.getEast()}&west=${b.getWest()}`);el.textContent=(await r.json()).copyright||'Map data © Google'}catch(_){el.textContent='Map data © Google'}}
+$('sat').onclick=async()=>{const names=['Map','Satellite'];if(ls.get('gkey'))names.push('Google');let next=(li+1)%names.length,nl;
+ if(next===2){try{nl=(await gLayer()).layer}catch(e){alert(e.message&&e.message.startsWith('Google')?e.message:'Google tiles failed ('+(e.message||e)+'). Check you are online and the key is saved.');next=0;nl=osm}}else nl=next===0?osm:sat;
+ [osm,sat,gl&&gl.layer].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l));nl.addTo(map);li=next;$('sat').textContent=names[(li+1)%names.length];gattr()};
+async function detail(id){const A=await all(),b=A.find(x=>x.id===id);if(!b)return;await show('detail');const el=$('v-detail');
+ el.innerHTML=`<div class="row"><button class="s" id="back">Back</button><button class="p" id="ed">Edit</button></div><div id="phs"></div><button class="s" id="newph" type="button" style="width:100%">Add another photo of this boulder</button><h2>${esc(b.name)} <span class="g">${esc(b.grade)||'?'}</span></h2>${(b.country||b.region||b.sector)?'<p class="m">'+[b.country,b.region,b.sector,b.bname].filter(Boolean).map(esc).join(' &gt; ')+'</p>':''}<div id="bdband"></div>${noLine(b)?'<p class="m" style="color:var(--red)">No line drawn for this problem yet. Tap Edit to add one.</p>':''}<p class="m">${esc(faText(b))}</p><p class="m">${'★'.repeat(b.stars||0)}${'☆'.repeat(3-(b.stars||0))}</p>${propList(b).length?'<p class="m">'+propList(b).map(esc).join(', ')+'</p>':''}<p class="m">Logged ${fmt(b.created)}</p><p>${esc(b.desc)||'<span class="m">No description.</span>'}</p>${b.approach?'<p class="m"><b>Approach:</b> '+esc(b.approach)+'</p>':''}${b.video&&/^https?:\/\//i.test(b.video)?'<p><a href="'+esc(b.video)+'" target="_blank" rel="noopener">Beta video</a></p>':''}<div id="xs" class="chips"></div><p class="m">${b.lat!=null?b.lat.toFixed(6)+', '+b.lng.toFixed(6)+' <a href="geo:'+b.lat+','+b.lng+'?q='+b.lat+','+b.lng+'('+encodeURIComponent(b.name)+')">Open in maps app</a>':'No coordinates'}</p><button class="s" id="up" style="width:100%">Upload topo to Drive</button><button class="d" id="rm">Delete boulder</button>`;
+ $('back').onclick=()=>show('list');$('ed').onclick=()=>edit(b);$('newph').onclick=()=>newPhoto(b);(b.extra||[]).forEach(bl=>{const im=document.createElement('img');im.src=URL.createObjectURL(bl);im.style.cssText='width:96px;height:96px;object-fit:cover;border-radius:8px';im.onclick=()=>window.open(im.src);$('xs').appendChild(im)});
+ $('up').onclick=async()=>{if(!b.photo){alert('This boulder has no photo.');return}if(!await authed())return;const c=document.createElement('canvas');draw(c,await createImageBitmap(b.photo),b.strokes,null,0,false,b.mk);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+  try{await upload((b.sector?b.sector+' - ':'')+b.name+' '+(b.grade||'')+'.jpg',bl,[faText(b),propList(b).join(', '),b.desc,b.lat!=null&&b.lat+', '+b.lng].filter(Boolean).join('\n'));alert('Uploaded to Drive.')}catch(e){alert('Upload failed ('+e.message+'). Sign in again and retry.');tok=null}};$('rm').onclick=async()=>{if(confirm('Delete this boulder?')){await del(id);show('list')}};
+ const BE=A.filter(x=>blOf(x)===blOf(b)),bd=blds(BE)[0],bids=[...bd.bids].sort((p,q)=>(q===bidOf(b))-(p===bidOf(b))),ph=$('phs');
+ const cvs=[];let selK=BE.length>1?bd.g.indexOf(b):null;const paint=()=>{cvs.forEach(o=>drawGroup(o.cv,o.bm,o.G,BE.length,selK));ph.querySelectorAll('.lgr').forEach(r=>{r.style.background=+r.dataset.k===selK?'var(--line)':''})};
+ if(BE.length>1)$('bdband').innerHTML=gband(BE);
+ for(let p=0;p<bids.length;p++){const G=bd.G.get(bids[p]),w=document.createElement('div');
+  w.innerHTML=(bids.length>1?'<p class="m" style="margin:14px 0 0">Photo '+(p+1)+' of '+bids.length+'</p>':'')+'<canvas class="topo"></canvas><div class="lg"></div><button class="s" type="button" style="width:100%">Add another problem on this photo</button>';
+  ph.appendChild(w);const bmx=await createImageBitmap(G[0].photo),cx=w.querySelector('canvas');cvs.push({cv:cx,bm:bmx,G});
+  if(BE.length>1)G.forEach(it=>{const r=document.createElement('div');r.className='lgr';r.dataset.k=it.k;r.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;cursor:pointer';r.innerHTML='<span class="dot" style="background:'+LC[it.k%6]+'">'+(it.k+1)+'</span><span style="flex:1"><b>'+esc(it.b.name)+'</b> '+esc(it.b.grade)+' '+'★'.repeat(it.b.stars||0)+(it.b.sit?' Sit start':'')+(noLine(it.b)?' <span style="color:var(--red)">no line</span>':'')+'</span>';r.onclick=()=>{selK=selK===it.k?null:it.k;paint()};
+   if(it.b.id!==b.id){const o=document.createElement('button');o.type='button';o.className='s';o.textContent='Open';o.style.cssText='width:auto;margin:0;padding:6px 12px';o.onclick=e=>{e.stopPropagation();detail(it.b.id)};r.appendChild(o)}w.querySelector('.lg').appendChild(r)});
+  w.querySelector('button').onclick=()=>startFrom(b,bids[p],G[0].photo)}
+ paint()}
+async function startFrom(b,bid,ph){bid=bid||bidOf(b);const A=await all(),{M,C}=lblMap(A),BE=A.filter(x=>blOf(x)===blOf(b));ph=ph||(viewsOf(b).find(v=>v.bid===bid)||{}).photo||b.photo;
+ resetForm();$('sector').value=b.sector||'';$('bname').value=(BE.find(x=>x.bname)||{}).bname||'';$('approach').value=(BE.find(x=>x.approach)||{}).approach||'';$('country').value=b.country||$('country').value;$('region').value=b.region||$('region').value;$('lat').value=b.lat??'';$('lng').value=b.lng??'';
+ await show('add');curBid=bid;curBl=blOf(b);blN=C.get(curBl)||0;photo=ph;bm=await createImageBitmap(photo);strokes=[];mk={s:null,t:null};others=othersFor(A,M,bid,null);myLabel=blN+1;
+ $('gpsmsg').textContent='Location copied from the first problem on this boulder.';$('drawbox').hidden=false;cv.classList.remove('dr');setMode('');redraw();$('name').focus()}
+async function newPhoto(b){const A=await all(),BE=A.filter(x=>blOf(x)===blOf(b)).sort(byCreated);
+ resetForm();$('sector').value=b.sector||'';$('bname').value=(BE.find(x=>x.bname)||{}).bname||'';$('approach').value=(BE.find(x=>x.approach)||{}).approach||'';$('country').value=b.country||$('country').value;$('region').value=b.region||$('region').value;$('lat').value=b.lat??'';$('lng').value=b.lng??'';
+ await show('add');curBl=blOf(b);blN=BE.length;$('viewof').innerHTML='<option value="">A new problem on this photo</option>'+BE.map(x=>'<option value="'+esc(x.id)+'">Another view of: '+esc(x.name)+'</option>').join('');$('viewbox').hidden=false;
+ $('gpsmsg').textContent='New photo for this boulder. Take or choose the photo, then say what it shows.'}
+$('viewof').onchange=async()=>{viewOf=$('viewof').value;const A=await all(),{M}=lblMap(A);vLabel=viewOf?(M.get(viewOf)||1):blN+1;myLabel=vLabel;uiMode();if(bm)redraw()};
+async function useInto(o){const A=await all(),{M}=lblMap(A);photo=o.photo;bm=await createImageBitmap(photo);strokes=[];mk={s:null,t:null};curBid=o.bid;others=othersFor(A,M,o.bid,viewOf||null);myLabel=viewOf?vLabel:blN+1;$('drawbox').hidden=false;cv.classList.remove('dr');setMode('');redraw()}
+$('usep').onclick=async()=>{const M=new Map();(await all()).sort(byCreated).forEach(b=>viewsOf(b).forEach(v=>{if(!M.has(v.bid))M.set(v.bid,{b,bid:v.bid,photo:v.photo,strokes:v.strokes})}));
+ if(!M.size){alert('No logged photos yet.');return}const g=$('pkg');g.innerHTML='';
+ for(const o of [...M.values()].reverse()){const d=document.createElement('div'),c=document.createElement('canvas'),t=document.createElement('div');t.className='m';t.textContent=(o.b.sector||'No sector')+' - '+o.b.name;d.appendChild(c);d.appendChild(t);d.onclick=()=>{$('pkopt').hidden=true;if(!$('viewbox').hidden)useInto(o);else startFrom(o.b,o.bid,o.photo)};g.appendChild(d);thumb(c,{photo:o.photo,strokes:o.strokes})}$('pkopt').hidden=false};
+$('pkx').onclick=()=>{$('pkopt').hidden=true};
+let secs=[];
+async function loadSecs(){secs=[...new Set((await all()).filter(b=>!b.region||b.region.toLowerCase()===$('region').value.trim().toLowerCase()).map(b=>b.sector).filter(Boolean))].sort((a,b)=>a.localeCompare(b));secs=[...new Set([...secs,...impSecs().map(s=>s.name)])].sort((a,b)=>a.localeCompare(b))}
+function sugg(){const q=$('sector').value.trim().toLowerCase(),sg=$('sugg'),m=secs.filter(s=>s.toLowerCase()!==q&&(!q||s.toLowerCase().includes(q))).sort((a,b)=>(b.toLowerCase().startsWith(q)-a.toLowerCase().startsWith(q))||a.localeCompare(b));
+ sg.innerHTML='';m.slice(0,8).forEach(s=>{const d=document.createElement('div');d.textContent=s;d.onclick=()=>{$('sector').value=s;sg.hidden=true};sg.appendChild(d)});sg.hidden=!m.length}
+$('sector').oninput=sugg;$('sector').onfocus=async()=>{await loadSecs();sugg()};
+$('sector').onblur=()=>setTimeout(()=>{$('sugg').hidden=true;const m=secs.find(s=>s.toLowerCase()===$('sector').value.trim().toLowerCase());if(m)$('sector').value=m},250);
+async function renderMore(){const A=await all(),t=+ls.get('lastbk')||0,n=A.filter(b=>new Date(b.created)>t).length;
+ $('bkst').textContent=t?`Last backup: ${fmt(t)}. ${n} boulder${n==1?'':'s'} logged since.`:`No backup yet. ${A.length} boulder${A.length==1?'':'s'} stored on this phone only.`;$('mtk').value=ls.get('mtkey')||'';secStat();tileStat();$('cid').value=ls.get('cid')||'';$('gk').value=ls.get('gkey')||'';if(ls.get('cid')&&navigator.onLine)gis().catch(()=>{})}
+const b2d=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)});
+let bk=null;const mark=()=>{ls.set('lastbk',Date.now());renderMore()};
+function dlf(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+async function out(f){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e.name==='AbortError')return false}dlf(f);return true}
+$('mkbk').onclick=async()=>{$('bkst').textContent='Preparing backup…';const items=[];
+ for(const b of await all())items.push({...b,photo:b.photo?await b2d(b.photo):null,extra:await Promise.all((b.extra||[]).map(b2d)),more:await Promise.all((b.more||[]).map(async m=>({bid:m.bid,strokes:m.strokes,mk:m.mk,photo:await b2d(m.photo)})))});
+ bk=new File([JSON.stringify({app:'boulderlog',v:1,exported:new Date().toISOString(),items})],'boulderlog-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',{type:'application/json'});
+ $('bkout').hidden=false;$('bkst').textContent=`Backup ready: ${items.length} boulders, ${(bk.size/1048576).toFixed(1)} MB.`};
+$('bkshare').onclick=async()=>{if(!bk||!await authed())return;$('bkst').textContent='Uploading to Drive…';try{const f=await upload(bk.name,bk,'Boulder Log backup');mark();$('bkst').textContent='Uploaded '+f.name+' to the Boulder Log folder in Drive.'}catch(e){$('bkst').textContent='Upload failed ('+e.message+'). Sign in again and retry.';tok=null}};$('bkdl').onclick=()=>{if(bk){dlf(bk);mark()}};
+$('imp').onclick=()=>$('fimp').click();
+$('fimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='boulderlog'||!Array.isArray(d.items))throw 0;
+ const have=new Set((await all()).map(b=>b.id));let n=0;for(const b of d.items){if(have.has(b.id))continue;if(b.photo){if(typeof b.photo!=='string'||!b.photo.startsWith('data:image/'))b.photo=null;else b.photo=await(await fetch(b.photo)).blob()}b.extra=Array.isArray(b.extra)?await Promise.all(b.extra.filter(d=>typeof d==='string'&&d.startsWith('data:image/')).map(async d=>await(await fetch(d)).blob())):[];b.more=Array.isArray(b.more)?(await Promise.all(b.more.map(async m=>m&&typeof m.photo==='string'&&m.photo.startsWith('data:image/')&&typeof m.bid==='string'?{bid:m.bid,strokes:Array.isArray(m.strokes)?m.strokes:[],mk:cleanMk(m.mk),photo:await(await fetch(m.photo)).blob()}:null))).filter(Boolean):[];b.mk=cleanMk(b.mk);if(typeof b.approach!=='string')delete b.approach;else b.approach=b.approach.slice(0,5000);if(typeof b.blid!=='string')delete b.blid;if(typeof b.ord!=='number')delete b.ord;if(b.video&&!/^https?:\/\//i.test(b.video))b.video='';await put(b);n++}
+ $('impmsg').textContent=`Imported ${n} new, skipped ${d.items.length-n} already on this phone.`}catch(_){$('impmsg').textContent='That file is not a Boulder Log backup.'}e.target.value=''};
+$('gpx').onclick=async()=>{const A=(await all()).filter(b=>b.lat!=null);if(!A.length){alert('No boulders with coordinates yet.');return}
+ await out(new File([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Boulder Log" xmlns="http://www.topografix.com/GPX/1/1">\n`+A.map(b=>`<wpt lat="${b.lat}" lon="${b.lng}"><name>${esc(b.name)} ${esc(b.grade)}</name><desc>${esc([b.sector,b.desc].filter(Boolean).join(' - '))}</desc></wpt>`).join('\n')+'\n</gpx>'],'boulders.gpx',{type:'application/gpx+xml'}))};
+let tok=null,tokExp=0;const st=m=>{$('drst').textContent=m;$('pdfs').textContent=m;$('ukcs').textContent=m;$('xps').textContent=m};
+function gis(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('offline'));document.head.appendChild(s)})}
+async function signIn(){const id=ls.get('cid');if(!id){alert('Open More, paste your Google client ID and tap Save client ID first.');return false}
+ if(!navigator.onLine){alert('Go online to sign in.');return false}
+ try{await gis()}catch(_){alert('Could not reach Google.');return false}
+ return new Promise(res=>google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',
+  callback:r=>{if(r.error){st('Sign-in failed: '+r.error);res(false);return}tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;st('Signed in to Google Drive.');res(true)},
+  error_callback:e=>{st('Sign-in cancelled or blocked ('+(e.type||'error')+').');res(false)}}).requestAccessToken())}
+const authed=async()=>tok&&Date.now()<tokExp?true:signIn();
+async function dapi(url,o){const r=await fetch(url,{...o,headers:{...(o&&o.headers),Authorization:'Bearer '+tok}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function folder(){const id=ls.get('drfolder');if(id){try{const f=await dapi('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,trashed');if(!f.trashed)return id}catch(_){}}
+ const f=await dapi('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Boulder Log',mimeType:'application/vnd.google-apps.folder'})});ls.set('drfolder',f.id);return f.id}
+async function upload(name,blob,desc){const p=await folder(),fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name,parents:[p],description:desc||''})],{type:'application/json'}));fd.append('file',blob);
+ return dapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',body:fd})}
+$('cidsave').onclick=()=>{ls.set('cid',$('cid').value.trim());ls.set('drfolder','');tok=null;if(navigator.onLine)gis().catch(()=>{});$('drst').textContent='Client ID saved. Now sign in.'};
+$('drsign').onclick=()=>signIn();
+$('drup').onclick=async()=>{if(!await authed())return;await $('mkbk').onclick();$('drst').textContent='Uploading to Drive…';
+ try{const f=await upload(bk.name,bk,'Boulder Log backup');mark();$('drst').textContent='Uploaded '+f.name+' to the Boulder Log folder in Drive.'}catch(e){$('drst').textContent='Upload failed ('+e.message+'). Sign in again and retry.';tok=null}};
+function crc32(u){const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));let r=-1;for(const b of u)r=t[(r^b)&255]^(r>>>8);return(r^-1)>>>0}
+function zip1(name,data){const n=new TextEncoder().encode(name),c=crc32(data),L=data.length,h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46)),e=new DataView(new ArrayBuffer(22));
+ h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,n.length,true);
+ d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,L,true);d.setUint32(24,L,true);d.setUint16(28,n.length,true);
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,1,true);e.setUint16(10,1,true);e.setUint32(12,46+n.length,true);e.setUint32(16,30+n.length+L,true);return new Blob([h,n,data,d,n,e])}
+function zipN(F){const te=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const[n,d]of Object.entries(F)){const nm=te.encode(n),u=typeof d==='string'?te.encode(d):d,c=crc32(u),L=u.length,hd=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+  hd.setUint32(0,0x04034b50,true);hd.setUint16(4,20,true);hd.setUint16(12,33,true);hd.setUint32(14,c,true);hd.setUint32(18,L,true);hd.setUint32(22,L,true);hd.setUint16(26,nm.length,true);
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(14,33,true);e.setUint32(16,c,true);e.setUint32(20,L,true);e.setUint32(24,L,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+  parts.push(hd,nm,u);cd.push(e,nm);off+=30+nm.length+L}
+ const z=new DataView(new ArrayBuffer(22)),n=Object.keys(F).length;z.setUint32(0,0x06054b50,true);z.setUint16(8,n,true);z.setUint16(10,n,true);z.setUint32(12,cd.reduce((a,p)=>a+p.byteLength,0),true);z.setUint32(16,off,true);return new Blob([...parts,...cd,z])}
+const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',XL='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function xlsx(rows){const col=i=>String.fromCharCode(65+i),x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+ const sd=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>v===''||v==null?'':typeof v==='number'?'<c r="'+col(j)+(i+1)+'"><v>'+v+'</v></c>':'<c r="'+col(j)+(i+1)+'" t="inlineStr"><is><t xml:space="preserve">'+x(v)+'</t></is></c>').join('')+'</row>').join('');
+ const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/relationships',S='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ return zipN({'[Content_Types].xml':XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+XL+'.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+  '_rels/.rels':XH+'<Relationships xmlns="'+P+'"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+  'xl/workbook.xml':XH+'<workbook xmlns="'+S+'" xmlns:r="'+R+'"><sheets><sheet name="Climbs" sheetId="1" r:id="rId1"/></sheets></workbook>',
+  'xl/_rels/workbook.xml.rels':XH+'<Relationships xmlns="'+P+'"><Relationship Id="rId1" Type="'+R+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+  'xl/worksheets/sheet1.xml':XH+'<worksheet xmlns="'+S+'"><sheetData>'+sd+'</sheetData></worksheet>'})}
+const ukcGrade=g=>{g=(g||'').trim();if(/^[3-9][ABC]?\+?$/i.test(g))return'font '+g.toLowerCase();if(/^V(\d+|B)\+?$/i.test(g))return g.toUpperCase();return g};
+function ukcRows(list,m){const R=[['CLIMB NAME','GRADE','STARS','DESCRIPTION','FIRST ASCENT','HEIGHT','PITCHES','GRADE TYPE','GRADE SYSTEM','SYMBOLS']],add=b=>R.push([b.name,ukcGrade(b.grade),b.stars||0,b.desc||'',ukcFA(b),'','','','',ukcSym(b)]);
+ if(m==='sec'){const g=new Map();list.forEach(b=>{const k=b.sector||'No sector';g.set(k,[...(g.get(k)||[]),b])});g.forEach((v,k)=>{R.push([k]);v.forEach(add)})}
+ else if(m==='bld'){const nm=b=>b.bname||'Unnamed boulder',dup=new Map(),g=new Map();list.forEach(b=>{const n=nm(b);if(!dup.has(n))dup.set(n,new Set());dup.get(n).add(b.sector||'')});
+  list.forEach(b=>{const k=(b.sector||'')+'\u0001'+nm(b);g.set(k,[...(g.get(k)||[]),b])});
+  g.forEach((v,k)=>{const[sc,n]=k.split('\u0001');R.push([dup.get(n).size>1&&sc?n+' ('+sc+')':n]);v.forEach(add)})}
+ else list.forEach(add);return R}
+const ukcSet=()=>[...pdfSet()].filter(b=>!b.proj).sort((a,b)=>(a.sector||'').localeCompare(b.sector||'')||ordSort(a,b));
+async function ukcFile(){const S=ukcSet(),lv=$('ukclvl').value,bl=lv.endsWith('b'),safe=s=>s.replace(/[\\\/:*?"<>|]+/g,'-'),nm=k=>'UKC missing climbs - '+safe(k)+'.xlsx';
+ if(lv[0]==='r')return new File([xlsx(ukcRows(S,bl?'bld':'sec'))],nm([...new Set(S.map(b=>b.region).filter(Boolean))].join(' & ')||'Boulders'),{type:XL});
+ const g=new Map();S.forEach(b=>{const k=b.sector||'No sector';g.set(k,[...(g.get(k)||[]),b])});
+ if(g.size===1){const[k,v]=[...g][0];return new File([xlsx(ukcRows(v,bl?'bld':null))],nm(k),{type:XL})}
+ const F={};for(const[k,v]of g)F[nm(k)]=new Uint8Array(await xlsx(ukcRows(v,bl?'bld':null)).arrayBuffer());return new File([zipN(F)],'UKC upload files.zip',{type:'application/zip'})}
+function ukcInfo(){const S=pdfSet().filter(b=>!b.proj),np=pdfSet().length-S.length,mg=S.filter(b=>!b.grade).length,me=S.filter(b=>faOf(b).s==='me').length,nb=$('ukclvl').value.endsWith('b')?S.filter(b=>!b.bname).length:0;
+ $('ukcs').textContent=S.length+' problem'+(S.length==1?'':'s')+'. '+(np?np+' project'+(np==1?' is':'s are')+' left out. ':'')+(mg?mg+' have no grade, which UKC requires. ':'')+(nb?nb+' have no boulder name and go under "Unnamed boulder". ':'')+(me?me+' list you as first ascensionist. Check these are genuinely new before uploading.':'')+nlTxt(S)}
+$('ukclvl').onchange=ukcInfo;
+$('ukc').onclick=()=>{if(!shown.length){alert('Nothing to export.');return}ukcInfo();$('ukcopt').hidden=false};
+$('ukcx').onclick=()=>{$('ukcopt').hidden=true};$('ukcsign').onclick=()=>signIn();
+$('ukcphone').onclick=async()=>{const f=await ukcFile();dlf(f);$('ukcs').textContent='Saved '+f.name+' to your phone.'};
+$('ukcdrive').onclick=async()=>{if(!await authed())return;const f=await ukcFile();$('ukcs').textContent='Uploading to Drive…';try{await upload(f.name,f,'UKC missing climbs upload file');$('ukcs').textContent='Uploaded '+f.name+' to the Boulder Log folder in Drive.'}catch(e){$('ukcs').textContent='Upload failed ('+e.message+'). Sign in again and retry.';tok=null}};
+async function kmzFile(){const A=(await all()).filter(b=>b.lat!=null);if(!A.length){alert('No boulders with coordinates yet.');return null}
+ const kml='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Boulder Log</name>'+A.map(b=>`<Placemark><name>${esc(b.name)} ${esc(b.grade)}</name><description>${esc([b.sector,b.desc].filter(Boolean).join(' - '))}</description><Point><coordinates>${b.lng},${b.lat},0</coordinates></Point></Placemark>`).join('')+'</Document></kml>';
+ return new File([zip1('doc.kml',new TextEncoder().encode(kml))],'boulders.kmz',{type:'application/vnd.google-earth.kmz'})}
+$('kmz').onclick=async()=>{const f=await kmzFile();if(f)await out(f)};
+$('kmzdrive').onclick=async()=>{const f=await kmzFile();if(!f)return;if(!await authed())return;try{await upload(f.name,f,'Boulder pins (KMZ)');alert('Uploaded '+f.name+' to the Boulder Log folder in Drive.')}catch(e){alert('Upload failed ('+e.message+'). Sign in again and retry.');tok=null}};
+$('gksave').onclick=()=>{ls.set('gkey',$('gk').value.trim());gl=null;alert('Saved. Google appears in the map layer button.')};
+$('pdf').onclick=()=>{if(!shown.length){alert('Nothing to export.');return}const n=pdfSet().length;$('pdfs').textContent=n+' boulder'+(n==1?'':'s')+' in this PDF.'+nlTxt();$('pdfname').value='Boulder topos '+new Date().toISOString().slice(0,10);const rs=[...new Set(pdfSet().map(b=>b.region&&b.country?b.region+', '+b.country:'').filter(Boolean))];$('pdfreg').value=rs.length?rs.join(' / '):(ls.get('region')||'Hampi, India');$('pdfopt').hidden=false};
+$('pdfx').onclick=()=>{$('pdfopt').hidden=true};$('pdfsign').onclick=()=>signIn();
+async function pdfOut(drive){const s=$('pdfs');if(drive&&!await authed())return;s.textContent='Building PDF…';const bl=await makePdf();if(!bl){s.textContent='';return}
+ const name=($('pdfname').value.trim().replace(/\.pdf$/i,'').replace(/[\\\/:*?"<>|]+/g,'-')||'Boulder topos')+'.pdf';
+ if(!drive){dlf(new File([bl],name,{type:'application/pdf'}));s.textContent='Saved to your phone downloads.';return}
+ s.textContent='Uploading to Drive…';try{await upload(name,bl,'Boulder Log topos');s.textContent='Uploaded '+name+' to the Boulder Log folder in Drive.'}catch(e){s.textContent='Upload failed ('+e.message+'). Sign in again and retry.';tok=null}}
+$('pdfphone').onclick=()=>pdfOut(false);$('pdfdrive').onclick=()=>pdfOut(true);
+
+
+// ---- satellite view as photo ----
+let satMap=null,satLayer=null;const satNat=()=>ls.get('mtkey')?19:17,satUrl=()=>{const k=ls.get('mtkey');return k?MT+k:SAT};
+$('satpic').onclick=()=>{if(typeof L==='undefined'){alert('The map library has not loaded. Connect to the internet once and reopen the app.');return}
+ $('satopt').hidden=false;const la=parseFloat($('lat').value),lo=parseFloat($('lng').value),c=isNaN(la)||isNaN(lo)?(map?[map.getCenter().lat,map.getCenter().lng]:[15.335,76.46]):[la,lo];
+ if(!satMap){satMap=L.map('satmap',{maxZoom:20}).setView(c,18);satLayer=L.tileLayer(satUrl(),{maxZoom:20,maxNativeZoom:satNat(),crossOrigin:true}).addTo(satMap)}else{satLayer.setUrl(satUrl());satLayer.options.maxNativeZoom=satNat();satMap.setView(c,18)}
+ setTimeout(()=>satMap.invalidateSize(),60);$('sats').textContent='Pan and zoom so the boulder fills the view. North is up. Zoom in only as far as the imagery stays sharp.'};
+$('satx').onclick=()=>{$('satopt').hidden=true};
+$('satgo').onclick=async()=>{const nat=satNat(),bnd=satMap.getBounds();let zc=Math.min(Math.round(satMap.getZoom())+1,nat);
+ const sz=z=>{const a=satMap.project(bnd.getNorthWest(),z),b=satMap.project(bnd.getSouthEast(),z);return{a,w:Math.round(b.x-a.x),h:Math.round(b.y-a.y)}},cnt=S=>(Math.floor((S.a.x+S.w)/256)-Math.floor(S.a.x/256)+1)*(Math.floor((S.a.y+S.h)/256)-Math.floor(S.a.y/256)+1);
+ let S=sz(zc);while(cnt(S)>64&&zc>1){zc--;S=sz(zc)}
+ $('sats').textContent='Fetching imagery…';const c=document.createElement('canvas');c.width=S.w;c.height=S.h;const x=c.getContext('2d');x.fillStyle='#888';x.fillRect(0,0,c.width,c.height);
+ const n=2**zc,url=satUrl(),jobs=[];let fail=0,tot=0;
+ for(let tx=Math.floor(S.a.x/256);tx<=Math.floor((S.a.x+S.w)/256);tx++)for(let ty=Math.floor(S.a.y/256);ty<=Math.floor((S.a.y+S.h)/256);ty++){if(ty<0||ty>=n)continue;tot++;const wx=((tx%n)+n)%n;
+  jobs.push((async()=>{try{const r=await fetch(url.replace('{z}',zc).replace('{x}',wx).replace('{y}',ty));if(!r.ok)throw 0;const im=await createImageBitmap(await r.blob());x.drawImage(im,tx*256-S.a.x,ty*256-S.a.y)}catch(_){fail++}})())}
+ await Promise.all(jobs);if(fail>tot/2){$('sats').textContent='Could not fetch the imagery ('+fail+' of '+tot+' tiles failed). Check your connection and try again.';return}
+ const fs2=Math.max(12,Math.round(c.width*.028));x.font='bold '+fs2+'px sans-serif';x.textBaseline='bottom';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.6)';x.fillStyle='#fff';const t='Imagery © '+(ls.get('mtkey')?'MapTiler':'Esri');x.strokeText(t,8,c.height-6);x.fillText(t,8,c.height-6);
+ const f=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!$('lat').value){const m=satMap.getCenter();$('lat').value=m.lat.toFixed(6);$('lng').value=m.lng.toFixed(6)}
+ $('satopt').hidden=true;await pick(f)};
+
+
+// ---- imported sectors (KMZ/KML) ----
+const impSecs=()=>{try{const a=JSON.parse(ls.get('secs')||'[]');return Array.isArray(a)?a.filter(s=>s&&typeof s.name==='string'&&isFinite(s.lat)&&isFinite(s.lng)):[]}catch(_){return[]}};
+async function unzipAll(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('That is not a valid KMZ (zip) file');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+  if(name.endsWith('/'))continue;const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u.subarray(st,st+csz);let bytes;
+  if(meth===0)bytes=data;else if(meth===8){bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else continue;out.push({name,bytes})}return out}
+function parseKml(txt){const d=new DOMParser().parseFromString(txt,'application/xml');if(d.querySelector('parsererror'))throw new Error('Could not read the KML');const res=[];
+ d.querySelectorAll('Placemark').forEach(pm=>{const nm=(pm.querySelector('name')||{}).textContent;if(!nm||!nm.trim())return;
+  const co=el=>el.textContent.trim().split(/\s+/).map(t=>t.split(',').map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>[+a[1].toFixed(6),+a[0].toFixed(6)]);
+  const pg=pm.querySelector('Polygon outerBoundaryIs coordinates')||pm.querySelector('Polygon coordinates');let poly=null,pts=[];
+  if(pg){poly=co(pg);pts=poly}else{const c=pm.querySelector('Point coordinates')||pm.querySelector('LineString coordinates');if(c)pts=co(c)}
+  if(!pts.length)return;if(poly&&poly.length>150){const st=Math.ceil(poly.length/150);poly=poly.filter((_,i)=>i%st===0)}
+  res.push({name:nm.trim().slice(0,80),lat:+(pts.reduce((a,p)=>a+p[0],0)/pts.length).toFixed(6),lng:+(pts.reduce((a,p)=>a+p[1],0)/pts.length).toFixed(6),poly:poly&&poly.length>=3?poly:null})});return res}
+function sectorAt(la,lo){const A=impSecs(),inP=poly=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[yi,xi]=poly[i],[yj,xj]=poly[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c},
+ h=s=>{const R=6371000,r=Math.PI/180,a=Math.sin((s.lat-la)*r/2)**2+Math.cos(la*r)*Math.cos(s.lat*r)*Math.sin((s.lng-lo)*r/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
+ const hit=A.find(s=>s.poly&&inP(s.poly));if(hit)return hit;let best=null,bd=1e9;A.forEach(s=>{const d=h(s);if(d<bd){bd=d;best=s}});return best&&bd<=300?best:null}
+function autoSec(){if($('sector').value.trim())return'';const la=parseFloat($('lat').value),lo=parseFloat($('lng').value);if(isNaN(la)||isNaN(lo))return'';const s=sectorAt(la,lo);if(!s)return'';$('sector').value=s.name;return'. Sector set to '+s.name+' from your imported sectors.'}
+function secStat(){const a=impSecs();$('secst').textContent=a.length?a.length+' sector'+(a.length==1?'':'s')+' imported: '+a.slice(0,8).map(s=>s.name).join(', ')+(a.length>8?'…':''):'No sectors imported.'}
+$('secimp').onclick=()=>$('secfile').click();
+$('secfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const buf=await f.arrayBuffer(),u=new Uint8Array(buf);let txt;
+  if(u[0]===0x50&&u[1]===0x4b){const ents=await unzipAll(buf),k=ents.find(x=>/^doc\.kml$/i.test(x.name))||ents.find(x=>/\.kml$/i.test(x.name));if(!k)throw new Error('There is no KML inside that KMZ');txt=new TextDecoder().decode(k.bytes)}else txt=new TextDecoder().decode(buf);
+  let found=parseKml(txt);if(!found.length){alert('No named places were found in that file.');return}found=found.slice(0,300);
+  if(!confirm('Found '+found.length+' sector'+(found.length==1?'':'s')+': '+found.slice(0,10).map(s=>s.name).join(', ')+(found.length>10?'…':'')+'.\n\nImport them? Sectors with the same name are updated.'))return;
+  const m=new Map(impSecs().map(s=>[s.name.toLowerCase(),s]));found.forEach(s=>m.set(s.name.toLowerCase(),s));ls.set('secs',JSON.stringify([...m.values()].slice(0,400)));secStat()}
+ catch(err){alert('Could not import: '+err.message)}};
+$('secclr').onclick=()=>{if(impSecs().length&&confirm('Remove all imported sectors? Logged problems are not affected.')){ls.set('secs','[]');secStat()}};
+
+
+// ---- live location on the map ----
+let locW=null,locDot=null,locAcc=null,locFollow=true,locBoulders=[];
+const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+function stopLoc(msg){if(locW!=null){navigator.geolocation.clearWatch(locW);locW=null}if(map){if(locDot){map.removeLayer(locDot);locDot=null}if(locAcc){map.removeLayer(locAcc);locAcc=null}}
+ $('locstop').hidden=true;$('locate').textContent='Locate me';const i=$('locinfo');if(msg){i.hidden=false;i.textContent=msg}else i.hidden=true}
+async function startLoc(){if(!navigator.geolocation){alert('Location is not available on this device.');return}
+ if(locW!=null){locFollow=true;if(locDot)map.setView(locDot.getLatLng(),Math.max(map.getZoom(),16));return}
+ locBoulders=(await all()).filter(b=>b.lat!=null);locFollow=true;const inf=$('locinfo');inf.hidden=false;inf.textContent='Finding your location…';$('locstop').hidden=false;$('locate').textContent='Re-centre';let first=true;
+ locW=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy;
+  if(!locDot){locAcc=L.circle(ll,{radius:acc,color:'#1f7ae0',weight:1,fillOpacity:.12,interactive:false}).addTo(map);locDot=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f7ae0',fillOpacity:1,interactive:false}).addTo(map)}
+  else{locDot.setLatLng(ll);locAcc.setLatLng(ll);locAcc.setRadius(acc)}
+  if(first||locFollow){map.setView(ll,first?Math.max(map.getZoom(),16):map.getZoom());first=false}
+  let t='± '+Math.round(acc)+' m';const sc=sectorAt(ll[0],ll[1]);if(sc)t+=' · '+sc.name;let nb=null,nd=1e12;for(const b of locBoulders){const d=hav(ll[0],ll[1],b.lat,b.lng);if(d<nd){nd=d;nb=b}}
+  if(nb)t+=' · Nearest: '+nb.name+' '+(nd<1000?Math.round(nd)+' m':(nd/1000).toFixed(1)+' km');inf.textContent=t},
+  err=>{if(err.code===1)stopLoc('Location permission denied. Allow location for this site in Chrome settings, then tap Locate me.');else inf.textContent=err.code===2?'Location unavailable right now.':'Still looking for a GPS fix…'},
+  {enableHighAccuracy:true,maximumAge:5000,timeout:25000})}
+$('locate').onclick=startLoc;$('locstop').onclick=()=>stopLoc();
+// ---- cached tiles ----
+async function tileStat(){try{const k=await (await caches.open('tiles')).keys();$('tcs').textContent=k.length+' map tile'+(k.length==1?'':'s')+' cached on this phone (roughly '+Math.max(0.1,Math.round(k.length*20/102.4)/10)+' MB).'}catch(_){$('tcs').textContent=''}}
+$('tcclr').onclick=async()=>{if(confirm('Remove all cached map tiles? You will need a connection to see maps again.')){try{await caches.delete('tiles')}catch(_){}tileStat()}};
+
+// ---- reorder ----
+let ordList=[];
+async function ordRender(){const s2=$('ordsec').value,A=(await all()).filter(b=>(b.sector||'')===s2).sort(ordSort);ordList=A;const el=$('ordl');el.innerHTML='';
+ A.forEach((b,i)=>{const r=document.createElement('div');r.className='lgr';r.style.cssText='display:flex;gap:6px;align-items:center';r.innerHTML='<span style="flex:1;min-width:0"><b>'+(i+1)+'. '+esc(b.name)+'</b> <span class="m">'+esc(b.grade)+(b.bname?' · '+esc(b.bname):'')+'</span></span>';
+  [['▲',-1],['▼',1]].forEach(([t,d])=>{const x=document.createElement('button');x.type='button';x.className='s';x.textContent=t;x.style.cssText='width:auto;margin:0;padding:8px 14px';x.disabled=i+d<0||i+d>=A.length;x.onclick=()=>ordMove(i,d);r.appendChild(x)});el.appendChild(r)})}
+async function ordMove(i,d){const A=ordList;[A[i],A[i+d]]=[A[i+d],A[i]];for(let k=0;k<A.length;k++)if(A[k].ord!==k){A[k].ord=k;await put(A[k])}await ordRender()}
+$('ord').onclick=async()=>{const A=await all();if(!A.length){alert('Nothing logged yet.');return}const ss=[...new Set(A.map(b=>b.sector||''))].sort((a,b)=>a.localeCompare(b));
+ $('ordsec').innerHTML=ss.map(x=>'<option value="'+esc(x)+'">'+esc(x||'No sector')+'</option>').join('');if(ss.includes($('fs').value))$('ordsec').value=$('fs').value;$('ordopt').hidden=false;await ordRender()};
+$('ordsec').onchange=ordRender;$('ordx').onclick=()=>{$('ordopt').hidden=true};
+
+// ---- theCrag / The Topo bundles ----
+const pad2=n=>String(n).padStart(2,'0'),asc=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._()&+-]+/g,'').replace(/\s+/g,' ').trim()||'x',csvq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',u8=async bl=>new Uint8Array(await bl.arrayBuffer());
+const stars3=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
+async function bundle(kind){const L=blds(pdfSet()),F={},crag=kind==='crag',rows=[['Sector','Boulder','Problem name','Gear style','Stars','Grade','Project','First ascent by','First ascent date','Latitude','Longitude','Style notes','Description','Beta video','Photo files','Line number on photo','Approach notes']],all2=[];
+ for(let i=0;i<L.length;i++){const X=L[i],g=X.g,bn=(g.find(b=>b.bname)||{}).bname||'',nm=bn||(g.length===1?g[0].name:'Unnamed boulder'),sec=asc(g[0].sector||'No sector'),base=pad2(i+1)+' '+asc(nm),c=g.find(b=>b.lat!=null),files=[];
+  for(let p=0;p<X.bids.length;p++){const G=X.G.get(X.bids[p]),sx=X.bids.length>1?' photo '+(p+1):'',dir=crag?sec+'/':base+'/',stem=crag?base+sx:'photo'+sx.replace(' photo',''),cn=dir+stem+' clean.jpg',ln2=dir+stem+' lines.jpg';
+   F[cn]=await u8(G[0].photo);let has=false;if(G.some(it=>it.strokes.length)){const cx=document.createElement('canvas');drawGroup(cx,await createImageBitmap(G[0].photo),G,g.length);F[ln2]=await u8(await new Promise(r=>cx.toBlob(r,'image/jpeg',.88)));has=true}
+   files.push({G,cn,ln:has?ln2:''})}
+  const T=['BOULDER: '+nm,'Sector: '+(g[0].sector||'-'),'Region: '+[g[0].region,g[0].country].filter(Boolean).join(', '),'Coordinates: '+(c?c.lat.toFixed(6)+', '+c.lng.toFixed(6):'-'),'Approach: '+((g.find(x=>x.approach)||{}).approach||'-').replace(/\n/g,' '),'Photos: '+files.map(f=>f.cn.split('/').pop()+(f.ln?' + '+f.ln.split('/').pop():'')).join('; '),'','PROBLEMS (numbers match the coloured lines on the photo)',''];
+  [...g].sort(ordSort).forEach(b=>{const k=g.indexOf(b)+1,pf=files.filter(f=>f.G.some(it=>it.b===b)),fa=faOf(b);
+   rows.push([g[0].sector||'',bn,b.name,'Boulder',b.stars||0,b.grade||'',b.proj?'Yes':'',fa.name,fa.date,b.lat!=null?b.lat:(c?c.lat:''),b.lng!=null?b.lng:(c?c.lng:''),propList(b).join(', '),b.desc||'',b.video||'',pf.map(f=>f.cn.split('/').pop()).join(' | '),g.length>1?k:'',(g.find(x=>x.approach)||{}).approach||'']);
+   T.push(k+'. '+b.name+(b.grade?'   '+b.grade:'')+'   '+stars3(b.stars),'   '+faText(b));if(propList(b).length)T.push('   Properties: '+propList(b).join(', '));if(b.desc)T.push('   '+b.desc.replace(/\n/g,'\n   '));if(b.video)T.push('   Beta video: '+b.video);T.push('')});
+  if(!crag){F[base+'/text.txt']=T.join('\n');let n=0;for(const b of g)for(const bl of (b.extra||[])){n++;F[base+'/extra '+n+' ('+asc(b.name)+').jpg']=await u8(bl)}all2.push(T.join('\n'))}}
+ if(crag){F['routes.csv']='\ufeff'+rows.map(r=>r.map(csvq).join(',')).join('\r\n');
+  F['README.txt']='theCrag upload pack\n\ntheCrag has no bulk import for new routes. Its Add Routes form takes one route per row, so routes.csv is a table to open in a spreadsheet and copy from, in the same order as the form fields (Name, Gear style, Stars, Grade, Description, First ascent, Lat/Lon).\n\nGear style is Boulder for every row. Descriptions are your own words. Names must be unique within the same boulder or sector.\n\nPhotos are in one folder per sector. "clean" files have no lines or labels and are the base photo to upload. "lines" files have the numbered coloured lines; the Line number column in routes.csv says which number is which problem.\n'}
+ else{F['all boulders.txt']=all2.join('\n\n----------------------------------------\n\n');F['README.txt']='The Topo pack\n\nThe Topo has no import route, so this is a reference bundle to re-enter things in its app. One folder per boulder, numbered in sector order, holding the clean photo, the photo with numbered lines, text.txt with every problem, and any extra photos. all boulders.txt has all the text in one file.\n'}
+ return new File([zipN(F)],crag?'theCrag upload pack.zip':'The Topo pack.zip',{type:'application/zip'})}
+const xpInfo=()=>{const n=pdfSet().length;$('xps').textContent=n+' problem'+(n==1?'':'s')+' (selected, or all shown). '+($('xpkind').value==='crag'?'theCrag has no bulk import for new routes, so the CSV is a table to copy from, plus clean and line photos.':'The Topo has no import, so this is a photo and text bundle to re-enter.')+nlTxt()};
+$('xp').onclick=()=>{if(!shown.length){alert('Nothing to export.');return}xpInfo();$('xpopt').hidden=false};$('xpkind').onchange=xpInfo;$('xpx').onclick=()=>{$('xpopt').hidden=true};$('xpsign').onclick=()=>signIn();
+$('xpphone').onclick=async()=>{$('xps').textContent='Building…';try{const f=await bundle($('xpkind').value);dlf(f);$('xps').textContent='Saved '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB) to your phone.'}catch(e){$('xps').textContent='Failed: '+e.message}};
+$('xpdrive').onclick=async()=>{if(!await authed())return;$('xps').textContent='Building…';try{const f=await bundle($('xpkind').value);$('xps').textContent='Uploading '+(f.size/1048576).toFixed(1)+' MB to Drive…';await upload(f.name,f,'Boulder Log export');$('xps').textContent='Uploaded '+f.name+' to the Boulder Log folder in Drive.'}catch(e){$('xps').textContent='Failed ('+e.message+'). If the file is large, use Save to phone instead.'}};
+$('mtsave').onclick=()=>{ls.set('mtkey',$('mtk').value.trim());if(sat)setSat();alert('Saved. Satellite now uses MapTiler.')};
+if('serviceWorker'in navigator){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)location.reload()});
+ navigator.serviceWorker.register('sw.js').then(reg=>{const ready=w=>{$('upd').style.display='block';$('upd').onclick=()=>{rl=true;w.postMessage('skip')}};
+  if(reg.waiting&&navigator.serviceWorker.controller)ready(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ready(w)})});
+  reg.update().catch(()=>{})})}
+show('list');
+setTimeout(()=>{const sp=$('splash');sp.style.opacity='0';setTimeout(()=>sp.remove(),450)},900);
+</script></body></html>
